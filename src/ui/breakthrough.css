@@ -1,49 +1,39 @@
+/* The new grade, written on a strip of its own tape across the whole screen. */
 .brk {
   position: fixed;
   inset: 0;
+  overflow: hidden;
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 24rem);
+  place-content: center;
   padding: 2rem 1.25rem;
-  background:
-    radial-gradient(ellipse at 50% 32%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
-    var(--bg-sunk);
-  animation: brkIn 0.5s ease;
+  background: var(--bg-sunk);
+  animation: brkIn 0.3s ease;
 }
-.brk__inner { text-align: center; max-width: 24rem; }
-.brk__kicker {
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin-left: 0.34em;
+.brk__inner { text-align: center; }
+.brk__kicker { font-size: var(--fs-lg); font-weight: 600; color: var(--ink-dim); }
+.brk__tape {
+  position: relative;
+  left: 50%;
+  width: 120vw;
+  margin: 2.6rem 0 3rem;
+  padding: 0.2rem 0 0.5rem;
+  background: var(--accent);
+  transform: translateX(-50%) rotate(-5deg);
+  animation: brkTape 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s both;
 }
 .brk__grade {
-  font-size: clamp(5rem, 26vw, 8rem);
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 38vw, 11rem);
   line-height: 1;
-  margin: 0.4rem 0 0.8rem;
-  letter-spacing: -0.02em;
+  color: #14100d;
 }
-.brk__line { margin: 0; font-size: 1.15rem; font-weight: 650; }
-.brk__sub {
-  margin: 0.5rem 0 0;
-  font-size: 0.88rem;
-  color: var(--ink-dim);
-  line-height: 1.5;
-}
-.brk__unlocks {
-  margin-top: 1.6rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  font-size: 0.88rem;
-}
-.brk__go { width: min(18rem, 100%); margin-top: 1.8rem; }
+.brk__line { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.brk__sub { margin: 0.5rem 0 0; font-size: var(--fs-md); color: var(--ink-dim); line-height: 1.5; }
+.brk__unlocks { margin-top: 1.2rem; display: flex; justify-content: center; gap: 0.5rem; font-size: var(--fs-md); }
+.brk__unlocks .label { font-size: inherit; }
+.brk__go { width: min(18rem, 100%); margin-top: 1.6rem; }
 
-@keyframes brkIn {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1); }
-}
+@keyframes brkIn { from { opacity: 0; } }
+/* Pulled off the roll, left to right. */
+@keyframes brkTape { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

@@ -16,6 +16,10 @@ export const AIM_INK = '#ffffff';
 export const AIM_TARGET = '#00e5ff';
 export const AIM_HOT = '#ff4d3d';
 
+/** The same two faces the page uses. */
+export const TEXT_FACE = 'Rubik, system-ui, sans-serif';
+export const SHOUT_FACE = "'Bagel Fat One', Rubik, system-ui, sans-serif";
+
 export const LIMB_PIP_RADIUS = 21;
 /** Fingers are wide. The tap target is much bigger than the thing it hits. */
 export const LIMB_TOUCH_RADIUS = 40;
@@ -62,13 +66,14 @@ export function drawShout(ctx: CanvasRenderingContext2D, scene: WallScene, shout
   ctx.globalAlpha = t < 0.09 ? t / 0.09 : 1 - Math.max(0, (t - 0.78) / 0.22);
   ctx.translate(p.x, p.y + rise);
   ctx.scale(1 + (1 - Math.min(t * 6, 1)) * 0.4, 1 + (1 - Math.min(t * 6, 1)) * 0.4);
-  ctx.font = `900 ${Math.round(28 + t * 10)}px ui-sans-serif, system-ui, sans-serif`;
+  ctx.font = `${Math.round(34 + t * 12)}px ${SHOUT_FACE}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineWidth = 7;
+  ctx.lineWidth = 8;
+  ctx.lineJoin = 'round';
   ctx.strokeStyle = 'rgba(12,14,19,0.92)';
   ctx.strokeText(shout.text, 0, 0);
-  ctx.fillStyle = '#ff5e4d';
+  ctx.fillStyle = '#ff6a4f';
   ctx.fillText(shout.text, 0, 0);
   ctx.restore();
 }

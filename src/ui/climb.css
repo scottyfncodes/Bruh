@@ -55,7 +55,7 @@
   padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--panel);
   color: var(--ink);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -79,20 +79,11 @@
   align-items: center;
   gap: 0.45rem;
   font-size: var(--fs-md);
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-weight: 700;
   white-space: nowrap;
   min-width: 0;
 }
 .climb__title { overflow: hidden; text-overflow: ellipsis; }
-.climb__grade {
-  flex: none;
-  padding: 0.12rem 0.42rem;
-  border-radius: 0.35rem;
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  color: #0e1117;
-}
 
 .climb__stats {
   display: flex;
@@ -110,10 +101,7 @@
 .climb__note { color: var(--accent); font-weight: 700; }
 
 .climb__mode {
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 0.7rem;
+  font-weight: 700;
 }
 .climb__mode--onsight { color: #ffd75e; }
 .climb__mode--project { color: var(--ink-faint); }
@@ -148,20 +136,18 @@
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
   background: var(--glass);
-  border: 1px solid rgba(110, 242, 180, 0.55);
-  box-shadow: 0 0 1.2rem rgba(110, 242, 180, 0.3);
+  border: 2px solid #6ef2b4;
   pointer-events: none;
   animation: flowPop 0.35s cubic-bezier(0.2, 1.8, 0.4, 1);
 }
 .flow__word {
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  letter-spacing: 0.14em;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
   color: #6ef2b4;
 }
 .flow__n {
-  font-size: var(--fs-lg);
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
   color: #fff;
 }
 @keyframes flowPop {
@@ -181,13 +167,10 @@
 }
 .sent__word {
   font-family: var(--font-display);
-  font-size: 4.8rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  line-height: 1;
+  font-size: 6.4rem;
+  line-height: 0.95;
   color: #fff;
-  -webkit-text-stroke: 2px #0e1117;
-  text-shadow: 0 0.35rem 0 #6ef2b4, 0 0.8rem 2.2rem rgba(0, 0, 0, 0.6);
+  text-shadow: 0 0.07em 0 var(--accent), 0 0.13em 0 #0e1117;
   transform: rotate(-6deg);
 }
 .sent__kicker {
@@ -197,9 +180,7 @@
   border-radius: 999px;
   background: var(--glass-strong);
   font-size: var(--fs-sm);
-  font-weight: 900;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+  font-weight: 700;
   color: #ffd75e;
 }
 .sent__sub {
@@ -240,15 +221,13 @@
 }
 .flash__grade {
   font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
+  font-size: 1.9rem;
+  line-height: 1.05;
 }
 .flash__reason {
   margin-top: 0.2rem;
   font-size: var(--fs-md);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
   color: var(--ink);
 }
@@ -306,9 +285,9 @@
   gap: 0.7rem;
   padding: 0.65rem 0.7rem 0.65rem 0.9rem;
   border-radius: var(--r-md);
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  background: var(--glass-strong);
-  box-shadow: var(--shadow), 0 0 1.4rem -0.4rem color-mix(in srgb, var(--accent) 60%, transparent);
+  border: 2px solid var(--accent);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
   pointer-events: auto;
   animation: coachIn 0.3s cubic-bezier(0.2, 1.2, 0.4, 1) both;
 }
@@ -340,9 +319,10 @@
   inset: auto 0 0 0;
   z-index: 5;
   padding: 1rem calc(var(--safe-r) + 1rem) calc(var(--safe-b) + 1rem) calc(var(--safe-l) + 1rem);
-  background: var(--glass-strong);
-  border-top: 1px solid var(--line);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  /* A hair short of opaque: behind a fully opaque panel Chrome culls the wrong
+     strip of the canvas, and the top of the wall goes black. */
+  background: rgba(24, 27, 37, 0.97);
+  border-top: 4px solid var(--accent);
 }
 .inspect > * { max-width: 30rem; margin-left: auto; margin-right: auto; }
 .inspect__goal {
@@ -427,15 +407,15 @@
   justify-content: center;
   gap: 0.45rem;
   padding: 1.5rem;
-  background: rgba(9, 11, 16, 0.86);
+  background: rgba(9, 11, 16, 0.8);
   animation: fadeIn 0.35s ease;
 }
 .falloff__word {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 16vw, 4.4rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  color: var(--bad);
+  font-size: clamp(3.4rem, 18vw, 5.6rem);
+  line-height: 1;
+  color: var(--resin);
+  text-shadow: 0 0.08em 0 #6d1f16;
   animation: bruh 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 @keyframes bruh {

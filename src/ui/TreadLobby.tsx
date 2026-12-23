@@ -24,7 +24,7 @@ export function TreadLobby({
       <header className="modeboard__head">
         <div>
           <div className="label">Tread Wall</div>
-          <div className="modeboard__title" style={{ color: '#9b8cff' }}>{best ? formatTime(best.time) : '–'}</div>
+          <div className="modeboard__title" style={{ color: 'var(--tread)' }}>{best ? formatTime(best.time) : '0:00'}</div>
         </div>
         <div className="label" style={{ textAlign: 'right' }}>{best ? 'personal best' : 'no runs yet'}</div>
       </header>

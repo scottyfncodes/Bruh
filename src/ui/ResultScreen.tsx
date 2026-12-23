@@ -6,6 +6,7 @@ import { type ScoreCard, longestFlow, verdict } from '../game/scoring';
 import { type CommunityBeta, communityBetasFor } from '../content/communityBeta';
 import { GRADE_COLOR } from '../render/palette';
 import { sfxGrab, sfxSend, sfxTap } from '../render/sfx';
+import { RouteMap } from './RouteMap';
 import './result.css';
 
 /**
@@ -63,9 +64,9 @@ export function ResultScreen({ route, attempt, card, personalBest, gained, onAga
     <div className="result" style={{ ['--accent' as string]: accent }}>
       <div className="result__sheet">
         <div className="result__head">
-          <div className="result__sent">{card.onsight ? 'ONSIGHT' : 'SENT'}</div>
+          <div className="result__sent">{card.onsight ? 'Onsight' : 'Sent'}</div>
           <h1 className="result__name">
-            <span className="result__grade" style={{ background: accent }}>{route.grade}</span>
+            <span className="chip" style={{ background: accent }}>{route.grade}</span>
             {route.name}
           </h1>
           <p className="result__verdict">{verdict(card)}</p>
@@ -78,6 +79,8 @@ export function ResultScreen({ route, attempt, card, personalBest, gained, onAga
 
         {tab === 'score' ? (
           <>
+            <div className="result__how">
+            <span className="mapthumb" aria-hidden="true"><RouteMap route={route} /></span>
             <div className="effring">
               <div className="effring__num">{shown}</div>
               <div className="effring__cap">efficiency</div>
@@ -90,8 +93,9 @@ export function ResultScreen({ route, attempt, card, personalBest, gained, onAga
                 />
               </svg>
             </div>
+            </div>
 
-            <dl className="stats">
+            <dl className="scorecard">
               <Stat label="Moves" value={String(card.moves)} sub={`par ${card.par}`} />
               <Stat label="Falls" value={String(card.falls)} />
               <Stat label="Stuck" value={String(card.moves - card.whiffed)} sub={`of ${card.moves}`} />
@@ -153,9 +157,9 @@ function useCountUp(target: number, ms: number): number {
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="stats__item">
-      <dt className="label">{label}</dt>
-      <dd>{value}{sub && <span className="stats__sub">{sub}</span>}</dd>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}{sub && <small>{sub}</small>}</dd>
     </div>
   );
 }

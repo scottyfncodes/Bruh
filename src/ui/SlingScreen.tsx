@@ -1314,7 +1314,10 @@ export function SlingScreen({
       }
 
       // Drawn last so the wind-up and the settle are what the rig shows.
-      scene.setClimber(pose, limbs, mood);
+      scene.setClimber(pose, limbs, mood, {
+        LH: sim.limbs.LH.phase === 'held', RH: sim.limbs.RH.phase === 'held',
+        LF: sim.limbs.LF.phase === 'held', RF: sim.limbs.RF.phase === 'held',
+      });
       scene.render();
     };
     rafRef.current = requestAnimationFrame(loop);

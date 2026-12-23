@@ -44,7 +44,7 @@ export function Breakthrough({ grade, previous, unlockedCount, onContinue }: Bre
     <div className="brk" style={{ ['--accent' as string]: color }}>
       <div className="brk__inner">
         <div className="brk__kicker">New grade</div>
-        <div className="brk__grade" style={{ color }}>{grade}</div>
+        <div className="brk__tape"><div className="brk__grade">{grade}</div></div>
         <p className="brk__line">
           {previous
             ? `You are no longer a ${previous} climber.`

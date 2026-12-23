@@ -1,15 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Profile } from '../state/progress';
+import type { TitleScene } from '../render/titleScene';
 import { ROUTES } from '../content/routes';
 import './title.css';
 
 /**
  * The front door.
  *
- * A lit patch of climbing wall with Bernie on it, the wordmark stuck on like
- * a sticker, one button. The three numbered lines underneath are the entire
- * manual, because the entire game is one gesture repeated — and the board
- * the button opens puts the practice wall and the first V0s right at the top.
+ * The name of the game, bolted to the wall, with Bernie hanging off it, and
+ * one button. The still of it is part of the first load; the live scene comes
+ * in behind the same picture once the 3D code has arrived, and if it never
+ * does the still is the title. The three lines underneath are the entire
+ * manual, because the entire game is one gesture repeated.
  */
 export function Title({
   profile, onStart, onStandings,
@@ -31,69 +33,86 @@ export function Title({
 
   return (
     <div className="title">
-      <div className="title__wall" aria-hidden="true">
-        {HOLDS.map((h, i) => (
-          <i key={i} className="title__hold" style={{ left: `${h.x}%`, top: `${h.y}%`, width: `${h.s}rem`, height: `${h.s * 0.82}rem`, background: h.c, transform: `rotate(${h.r}deg)` }} />
-        ))}
-      </div>
-      <div className="title__glow" aria-hidden="true" />
+      <picture aria-hidden="true">
+        <source media="(min-aspect-ratio: 1/1)" srcSet="./art/title-wide.webp" />
+        <img className="title__still" src="./art/title-tall.webp" alt="" draggable={false} />
+      </picture>
+      <LiveWall />
+      <div className="title__shade" aria-hidden="true" />
 
       <div className="title__inner">
-        <div className="title__hero">
-          <img className="title__bernie" src="./icon-512.png" alt="" draggable={false} />
-        </div>
-
-        <div className="title__kicker">Fling · Stick · Send</div>
-        <h1 className="title__mark">BRUH</h1>
-        <p className="title__tag">
-          Throw your limbs at the wall, one at a time. The rest of Bernie has to deal with it.
-        </p>
+        <h1 className="title__name">Bruh</h1>
+        <p className="title__tag">Throw your limbs at the wall, one at a time. The rest of Bernie has to deal with it.</p>
 
         <button className="btn btn--primary title__go" onClick={onStart}>
           {returning ? 'Back to the wall' : 'Start climbing'}
         </button>
 
         {returning ? (
-          <div className="title__stats" role="list">
-            <div className="title__stat" role="listitem">
-              <b>{profile.topGrade ?? '–'}</b><span>top grade</span>
-            </div>
-            <div className="title__stat" role="listitem">
-              <b>{sent}<i>/{ROUTES.length}</i></b><span>routes sent</span>
-            </div>
-            <div className="title__stat" role="listitem">
-              <b>{profile.points}</b><span>points</span>
-            </div>
-          </div>
+          <button className="title__stats" onClick={onStandings} aria-label="Standings">
+            <span><b>{profile.topGrade ?? 'V?'}</b> top grade</span>
+            <span><b>{sent}/{ROUTES.length}</b> sent</span>
+            <span><b>{profile.points}</b> points</span>
+          </button>
         ) : (
           <ol className="title__steps" aria-label="How it plays">
-            <li><b>Press</b> a hand or a foot.</li>
-            <li><b>Pull</b> it back, like a slingshot.</li>
-            <li><b>Let go</b> and see what the body does.</li>
+            <li><b>Press</b> a hand or a foot</li>
+            <li><b>Pull</b> it back</li>
+            <li><b>Let go</b></li>
           </ol>
         )}
-
-        <div className="title__row">
-          {returning && (
-            <button className="btn btn--ghost title__link" onClick={onStandings}>Standings</button>
-          )}
-        </div>
-
-        <p className="title__foot">
-          Pump, physics, and a man in sunglasses who is not especially invested.
-        </p>
       </div>
     </div>
   );
 }
 
-/** The holds on the title wall: a few problems' worth of tape colours. */
-const HOLDS = [
-  { x: 9, y: 14, s: 2.2, c: '#5fd1a0', r: 12 },
-  { x: 80, y: 9, s: 1.8, c: '#57b6e8', r: -20 },
-  { x: 86, y: 34, s: 2.6, c: '#f2c249', r: 30 },
-  { x: 4, y: 42, s: 1.6, c: '#e8564f', r: -8 },
-  { x: 70, y: 52, s: 1.4, c: '#c05ce0', r: 45 },
-  { x: 18, y: 60, s: 1.9, c: '#57b6e8', r: 4 },
-  { x: 48, y: 4, s: 1.5, c: '#f08a3c', r: -35 },
-];
+/** The scene itself, over the still. Tap him and he swings. */
+function LiveWall() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const canvas = ref.current;
+    // Asked for less motion, or to save data: the still is the title.
+    if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let scene: TitleScene | null = null;
+    let raf = 0;
+    let gone = false;
+    let now = 0;
+    const look = { x: 0, y: 0, tx: 0, ty: 0 };
+    const start = performance.now();
+    const onResize = () => scene?.resize();
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      look.tx = (e.clientX / window.innerWidth) * 2 - 1;
+      look.ty = 1 - (e.clientY / window.innerHeight) * 2;
+    };
+    const onPoke = (e: PointerEvent) => scene?.poke(now, e.clientX < window.innerWidth / 2 ? 1 : -1);
+    import('../render/titleScene').then(({ TitleScene: Scene }) => {
+      if (gone) return;
+      try { scene = new Scene(canvas); } catch { return; } // no WebGL: keep the still
+      scene.resize();
+      const loop = () => {
+        now = (performance.now() - start) / 1000;
+        look.x += (look.tx - look.x) * 0.05;
+        look.y += (look.ty - look.y) * 0.05;
+        // A hand-held drift, so the letters have sides even on a phone.
+        scene?.render(now, look.x + Math.sin(now * 0.23) * 0.5, look.y + Math.sin(now * 0.31) * 0.35);
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+      setLive(true);
+      window.addEventListener('resize', onResize);
+      window.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerdown', onPoke);
+    }, () => { /* offline: keep the still */ });
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerdown', onPoke);
+      scene?.dispose();
+    };
+  }, []);
+  return <canvas ref={ref} className={`title__live${live ? ' is-live' : ''}`} aria-hidden="true" />;
+}

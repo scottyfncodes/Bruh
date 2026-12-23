@@ -21,14 +21,14 @@ export function TreadResult({
       </div>
       <div className="treadres__why">{run.reason}</div>
 
-      <div className="treadres__grid">
-        <div className="treadres__stat"><b>{run.distance.toFixed(1)} m</b><span>climbed</span></div>
-        <div className="treadres__stat"><b>{run.moves}</b><span>holds caught</span></div>
-        <div className="treadres__stat"><b>{levelGrade(run.peakLevel)}</b><span>peak section</span></div>
-        <div className="treadres__stat"><b>{pace(run).toFixed(1)}</b><span>moves / min</span></div>
-        <div className="treadres__stat"><b>{run.rested}s</b><span>recovering</span></div>
-        <div className="treadres__stat"><b>{Math.round(run.maxPump * 100)}%</b><span>peak pump</span></div>
-      </div>
+      <dl className="scorecard treadres__card">
+        <div><dt>Climbed</dt><dd>{run.distance.toFixed(1)} m</dd></div>
+        <div><dt>Holds caught</dt><dd>{run.moves}</dd></div>
+        <div><dt>Peak section</dt><dd>{levelGrade(run.peakLevel)}</dd></div>
+        <div><dt>Pace</dt><dd>{pace(run).toFixed(1)}<small>moves a minute</small></dd></div>
+        <div><dt>Recovering</dt><dd>{run.rested}s</dd></div>
+        <div><dt>Peak pump</dt><dd>{Math.round(run.maxPump * 100)}%</dd></div>
+      </dl>
       {previous && !isBest && (
         <div className="treadres__compare">
           Best run: {previous.distance.toFixed(1)} m, {previous.moves} holds, peak {levelGrade(previous.peakLevel)}, {previous.rested}s recovering.

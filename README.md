@@ -45,6 +45,8 @@ npm run find:highballs # searches seeds for the highball tiers
 
 # Needs a browser and a running dev server, so it is not part of npm test:
 npm run check:overlay   # asserts the 2D overlay agrees with the 3D scene
+npm run gen:art         # re-renders the title still and the mode pictures (starts its own server)
+npm run gen:icons       # the same for the home screen icons
 npm run smoke           # plays all three modes in Chromium (needs `npx vite preview --port 4173`)
 ```
 
@@ -380,6 +382,23 @@ counts up. On phones that support it, all of this buzzes too. There is a mute
 button, and none of it touches the sim — flow scores nothing, because the score
 already rewards clean placements once.
 
+## How it looks
+
+A climbing gym after hours, and everything in it is drawn in code: no models or
+photographs are downloaded. Holds are cast resin with a bolt through them and
+chalk where hands go; the wall is painted twice, as colour and as height, so
+light rakes across the seams and T-nuts. The menus are made of the same things:
+tape for a grade, a painted wall with the route on it for a card, paper for a
+score. The pictures in them come out of the real renderer, so run `gen:art` and
+`gen:icons` after changing how the wall, the holds or Bernie look.
+
+The wall is the plain diffuse material and is drawn last, because it is most of
+the screen. A device that cannot hold about 27 frames a second is drawn at a
+lower resolution (`src/render/pace.ts`), not with less in it.
+
+Type is Bagel Fat One and Rubik, self-hosted, both under the Open Font License
+(`src/fonts/`).
+
 ## Architecture
 
 ```
@@ -392,6 +411,9 @@ src/game/climbBot.ts a climber that plays the real game, for tuning
 src/render/fold.ts  rolls the flat wall back up into its bent shape
 src/game/aimInput.ts the finger, steadied: smoothing and the release lock
 src/content/   routes, setters, wall, generated community betas — plain data
+src/render/gym.ts   the building: walls, wings, mats, dust in the light
+src/render/holdGeometry.ts  the holds, sculpted; three castings of each
+src/render/titleScene.ts    the front door: the name bolted to the wall, Bernie off it
 src/render/    three.js scene, the climber rig, the aiming overlay
 src/state/     profile, progression, local persistence
 src/ui/        React screens

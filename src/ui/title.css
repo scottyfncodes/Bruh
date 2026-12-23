@@ -1,189 +1,133 @@
 .title {
+  --accent: var(--resin);
   position: fixed;
   inset: 0;
   overflow: hidden;
-  display: grid;
-  place-items: center;
-  padding: calc(1.5rem + var(--safe-t)) 1.25rem calc(1.5rem + var(--safe-b));
-  background: #0f1116;
+  background: var(--bg-sunk);
   color: var(--ink);
 }
-
-/* The wall: lit plywood with its T-nut grid, a spotlight on the middle of
-   it, falling away into the dark of the gym. The same wall as the game's. */
-.title__wall {
-  position: absolute;
-  inset: -12% -20% 30%;
-  background:
-    radial-gradient(circle, rgba(70, 58, 42, 0.55) 1.5px, transparent 2.2px) 0 0 / 1.6rem 1.6rem,
-    linear-gradient(rgba(120, 100, 70, 0.35) 1px, transparent 1px) 0 0 / 100% 9.8rem,
-    linear-gradient(90deg, rgba(120, 100, 70, 0.35) 1px, transparent 1px) 0 0 / 9.8rem 100%,
-    linear-gradient(180deg, #e4dccb, #d9cfba);
-  transform: perspective(900px) rotateX(10deg);
-  transform-origin: 50% 100%;
-  -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 42%, #000 35%, transparent 78%);
-  mask-image: radial-gradient(ellipse 70% 62% at 50% 42%, #000 35%, transparent 78%);
-}
-.title__hold {
-  position: absolute;
-  border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
-  box-shadow: inset -0.2rem -0.3rem 0 rgba(0, 0, 0, 0.18), inset 0.15rem 0.2rem 0 rgba(255, 255, 255, 0.25), 0.25rem 0.45rem 0.6rem rgba(40, 30, 20, 0.35);
-}
-.title__glow {
+.title__still,
+.title__live {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 55% 30% at 50% 26%, rgba(255, 240, 210, 0.16), transparent 70%),
-    linear-gradient(180deg, transparent 30%, rgba(16, 18, 26, 0.9) 47%, #10121a 60%);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* The live wall comes up over its own picture. */
+.title__live { opacity: 0; transition: opacity 0.7s ease; }
+.title__live.is-live { opacity: 1; }
+
+/* The lamps do not reach the bottom of the room, which is where the menu is. */
+.title__shade {
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(11, 12, 18, 0.72) 42%, rgba(11, 12, 18, 0.96) 78%);
   pointer-events: none;
 }
 
 .title__inner {
-  position: relative;
-  width: min(26rem, 100%);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  width: min(25rem, 100%);
+  padding: 0 1.25rem calc(var(--safe-b) + 1.6rem);
   text-align: center;
+  pointer-events: none;
   animation: titleIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
+.title__inner button { pointer-events: auto; }
 @keyframes titleIn {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
 
-.title__hero {
-  position: relative;
-  width: min(15rem, 44vh);
-  aspect-ratio: 1;
-  margin: 0 auto 0.4rem;
-  border-radius: 26%;
-  overflow: hidden;
-  box-shadow:
-    0 0 0 4px #0e1117,
-    0 0 0 7px #f3f4f7,
-    0 30px 60px -18px rgba(0, 0, 0, 0.75);
-  animation: heroBob 5.5s ease-in-out infinite;
-}
-.title__hero::after {
-  content: '';
+/* The name is on the wall, three metres wide. This one is for screen readers. */
+.title__name {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40%, rgba(0, 0, 0, 0.18));
-  pointer-events: none;
-}
-.title__bernie {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.04);
-}
-@keyframes heroBob {
-  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
-  50% { transform: translateY(-8px) rotate(1.2deg); }
-}
-
-.title__kicker {
-  margin-top: 1.1rem;
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--good);
-}
-.title__mark {
-  margin: 0.2rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(3.2rem, 19vw, 5.4rem);
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  line-height: 0.95;
-  color: #fff;
-  /* The wordmark is a sticker, the same as SENT on the wall. */
-  -webkit-text-stroke: 3px #0e1117;
-  paint-order: stroke fill;
-  text-shadow: 0 0.32rem 0 var(--accent), 0 0.9rem 2rem rgba(0, 0, 0, 0.55);
-  transform: rotate(-3deg);
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .title__tag {
-  margin: 1rem auto 0;
-  max-width: 19rem;
-  font-size: var(--fs-md);
-  line-height: 1.5;
-  color: var(--ink-dim);
+  margin: 0 auto 1.1rem;
+  max-width: 20rem;
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
 }
-
 .title__go {
-  width: min(20rem, 100%);
-  margin-top: 1.5rem;
-  font-size: 1.02rem;
-  padding: 1rem 1.2rem;
-  box-shadow: 0 14px 34px -12px rgba(95, 209, 160, 0.7);
+  width: 100%;
+  min-height: 3.75rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
 }
 
 /* Returning players get their numbers; new ones get the manual. */
 .title__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-  margin: 1.1rem auto 0;
-  width: min(20rem, 100%);
+  display: flex;
+  justify-content: center;
+  gap: 1.3rem;
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: 0.8rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--fs-sm);
+  color: var(--ink-dim);
+  cursor: pointer;
 }
-.title__stat {
-  padding: 0.6rem 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--bg-raised);
-}
-.title__stat b { display: block; font-size: 1.15rem; font-weight: 800; }
-.title__stat b i { font-style: normal; font-size: var(--fs-xs); color: var(--ink-faint); }
-.title__stat span {
-  display: block;
-  margin-top: 0.1rem;
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
+.title__stats span { display: flex; align-items: baseline; gap: 0.35rem; }
+.title__stats b { font-family: var(--font-display); font-size: 1.1rem; font-weight: 400; color: var(--ink); }
 
-/* The whole manual, as three numbered lines: one gesture, in order. */
 .title__steps {
+  display: flex;
+  justify-content: center;
+  gap: 1.1rem;
+  min-height: var(--tap);
+  align-items: center;
+  margin: 0.8rem 0 0;
+  padding: 0;
   list-style: none;
   counter-reset: step;
-  margin: 1.2rem auto 0;
-  padding: 0;
-  width: fit-content;
-  max-width: 100%;
-  text-align: left;
   font-size: var(--fs-sm);
-  line-height: 1.5;
+  white-space: nowrap;
   color: var(--ink-dim);
 }
-.title__steps li { counter-increment: step; position: relative; padding-left: 1.85rem; }
-.title__steps li + li { margin-top: 0.3rem; }
+.title__steps li { counter-increment: step; }
 .title__steps li::before {
   content: counter(step);
-  position: absolute;
-  left: 0;
-  width: 1.25rem;
+  margin-right: 0.35rem;
   font-family: var(--font-display);
-  font-weight: 900;
-  color: var(--good);
-  text-align: right;
+  color: var(--resin);
 }
-.title__steps b { color: var(--ink); }
+.title__steps b { font-weight: 700; color: var(--ink); }
 
-.title__row { margin-top: 0.8rem; min-height: 0.5rem; }
-.title__link { min-height: 2.4rem; padding: 0.5rem 1rem; font-size: 0.82rem; }
-
-.title__foot {
-  margin: 1.4rem auto 0;
-  max-width: 22rem;
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-  color: var(--ink-faint);
+/* Wide: the wall stands to the right, and the menu gets the dark side of the gym. */
+@media (min-aspect-ratio: 1/1) {
+  .title__shade { inset: 0 45% 0 0; background: linear-gradient(90deg, rgba(11, 12, 18, 0.9), rgba(11, 12, 18, 0.55) 60%, transparent); }
+  .title__inner {
+    left: max(6vw, 1.5rem);
+    right: auto;
+    bottom: 50%;
+    width: min(23rem, 38vw);
+    padding: 0;
+    text-align: left;
+    translate: 0 50%;
+  }
+  .title__tag { margin-left: 0; font-size: 1.35rem; text-wrap: pretty; }
+  .title__stats, .title__steps { justify-content: flex-start; }
 }
-
-@media (max-height: 640px) {
-  .title__hero { width: min(11rem, 34vh); }
-  .title__tag { display: none; }
-  .title__foot { margin-top: 1rem; }
+@media (min-aspect-ratio: 1/1) and (max-width: 60rem) {
+  .title__steps { gap: 0.7rem; font-size: var(--fs-xs); }
+  .title__tag { font-size: var(--fs-md); }
 }
