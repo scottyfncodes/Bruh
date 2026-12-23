@@ -95,27 +95,26 @@ const DATA: Record<string, Assessment> = {
     ]
   },
   "just-reach": {
-    "grade": "V4",
-    "score": 3.55,
+    "grade": "V2",
+    "score": 2.35,
     "crux": {
-      "move": 17,
-      "holdId": 18,
-      "difficulty": 0.16
+      "move": 14,
+      "holdId": 22,
+      "difficulty": 0.17
     },
-    "sustained": 0.08,
-    "rests": 19,
-    "solutions": 2,
-    "moves": 19,
+    "sustained": 0.1,
+    "rests": 14,
+    "solutions": 3,
+    "moves": 14,
     "styles": [
       "vertical",
-      "technical",
-      "endurance"
+      "dynamic",
+      "technical"
     ],
     "techniques": [
-      "match",
       "highStep",
-      "heelHook",
-      "mantle"
+      "match",
+      "heelHook"
     ]
   },
   "accountant": {

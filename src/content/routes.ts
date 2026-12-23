@@ -85,17 +85,19 @@ const HAND_SET: Route[] = [
     setter: 'chad',
     wall: 'main',
     tagline: 'Chad is 6‑4.',
-    // A lightning bolt: out left on big moves, then all the way back right.
-    overhang: 4,
-    par: 22,
+    // A lightning bolt: out left on big moves, then back right to the top. A
+    // jug for each hand at every stop, so it is reachy but never makes you
+    // cross your hands to follow it.
+    par: 16,
     start: { LH: 1, RH: 2, LF: 3, RF: 4 },
-    finish: [18],
+    finish: [22],
     holds: [
       jug(1, 0.75, 1.55), jug(2, 1.25, 1.58), foot(3, 0.73, 0.55), foot(4, 1.27, 0.58),
-      foot(5, 0.63, 0.81), jug(6, 0.32, 1.98), foot(7, 0.21, 1.1), jug(8, -0.22, 2.15),
-      foot(9, -0.65, 1.26), jug(10, -0.75, 2.3), foot(11, -0.49, 1.61), jug(12, -0.55, 2.85),
-      foot(13, -0.45, 2.01), crimp(14, -0.02, 3.1), foot(15, 0.4, 2.24), jug(16, 0.5, 3.32),
-      foot(17, 0.49, 2.61), jug(18, 0.8, 3.84, { finish: true }),
+      foot(5, 0.55, 0.95), foot(6, 0.15, 1.05), foot(7, 0.35, 1.4), foot(8, -0.25, 1.42),
+      foot(9, -0.5, 1.75), foot(10, 0.1, 1.75), jug(11, 0.12, 1.98), jug(12, 0.6, 2.05),
+      foot(13, -0.35, 2.15), foot(14, 0.25, 2.25), jug(15, -0.5, 2.4), jug(16, -0.02, 2.48),
+      foot(17, 0.35, 2.7), jug(18, -0.72, 2.92), jug(19, -0.22, 3), jug(20, 0.32, 3.2),
+      jug(21, 0.05, 3.42), jug(22, 0.55, 3.8, { finish: true }),
     ],
   },
   {
