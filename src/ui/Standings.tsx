@@ -85,7 +85,9 @@ export function Standings({ profile, onBack }: { profile: Profile; onBack: () =>
   return (
     <div className="standings">
       <header className="standings__head">
-        <button className="standings__back" onClick={onBack} aria-label="Back">←</button>
+        <button className="standings__back" onClick={onBack} aria-label="Back">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
         <h1>Standings</h1>
       </header>
 
@@ -108,7 +110,7 @@ export function Standings({ profile, onBack }: { profile: Profile; onBack: () =>
                   <li key={row.routeId}>
                     <span className="lb__rank">{i + 1}</span>
                     {grade && (
-                      <span className="lb__chip" style={{ background: GRADE_COLOR[grade] }}>
+                      <span className="chip" style={{ background: GRADE_COLOR[grade] }}>
                         {grade}
                       </span>
                     )}

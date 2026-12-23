@@ -3,10 +3,11 @@ import { LIMB_SHORT, isHand } from '../game/types';
 import { contactRadius } from '../game/holds';
 import type { DynoPrediction, LimbPhase, Prediction } from '../game/sling';
 import {
-  AIM_HOT, AIM_TARGET, LIMB_PIP_RADIUS, type Shout, drawShout,
+  AIM_HOT, AIM_TARGET, LIMB_PIP_RADIUS, TEXT_FACE, type Shout, drawShout,
 } from './overlay';
 import { ARM_Z, FOOT_Z, HAND_Z, HIP_Z, HOLD_Z, TORSO_Z } from './depths';
 import type { WallScene } from './scene';
+import { easeOut } from './fx';
 
 /**
  * The slingshot layer.
@@ -266,7 +267,7 @@ function drawPrediction({ ctx, scene, pull }: SlingOverlayInput): void {
 
   if (p.slips.length > 0) {
     ctx.save();
-    ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = `700 13px ${TEXT_FACE}`;
     ctx.textAlign = 'center';
     ctx.fillStyle = AIM_HOT;
     ctx.fillText(`${p.slips.map((l) => LIMB_SHORT[l]).join(' ')} will let go`, e.x, e.y - 18);
@@ -297,7 +298,7 @@ function drawDynoPrediction({ ctx, scene, pull }: SlingOverlayInput): void {
     for (const c of p.caught) drawEndMarker(ctx, scene.project(c.at, HOLD_Z), true);
     const first = scene.project(p.caught[0].at, HOLD_Z);
     ctx.save();
-    ctx.font = '800 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = `800 13px ${TEXT_FACE}`;
     ctx.textAlign = 'center';
     ctx.fillStyle = AIM_TARGET;
     ctx.fillText(`STICKS · ${p.caught.length === 2 ? 'BOTH HANDS' : 'ONE HAND'}`, first.x, first.y - 20);
@@ -390,7 +391,7 @@ function drawGhost({ ctx, pull, accent }: SlingOverlayInput): void {
   ctx.strokeStyle = '#fff';
   ctx.stroke();
   ctx.fillStyle = '#11141a';
-  ctx.font = `700 ${body ? 12 : 15}px ui-sans-serif, system-ui, sans-serif`;
+  ctx.font = `700 ${body ? 12 : 15}px ${TEXT_FACE}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(pull.limb === 'BODY' ? 'DYNO' : LIMB_SHORT[pull.limb], g.x, g.y + 0.5);
@@ -408,12 +409,19 @@ function drawPips(input: SlingOverlayInput): void {
     const can = launchable.has(limb);
     const r = isSel ? LIMB_PIP_RADIUS + 4 : LIMB_PIP_RADIUS;
 
+    const nameAlpha = isSel ? 1 : Math.max(input.intro, phase === 'free' ? 0.7 : 0);
+
     ctx.save();
     ctx.globalAlpha = can ? 1 : 0.35;
     ctx.beginPath();
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = isSel ? input.accent : 'rgba(18,20,26,0.62)';
+    // Dark behind a name; once the names have gone, a ring you can see his hand through.
+    ctx.fillStyle = isSel ? input.accent : `rgba(18,20,26,${(0.08 + 0.56 * nameAlpha).toFixed(3)})`;
     ctx.fill();
+    // A dark edge under the light one, so it reads on the pale wall as well.
+    ctx.lineWidth = isSel ? 6 : 4.5;
+    ctx.strokeStyle = 'rgba(18,20,26,0.45)';
+    ctx.stroke();
     ctx.lineWidth = isSel ? 3 : 2;
     if (phase === 'flying') ctx.setLineDash([4, 4]);
     ctx.strokeStyle = isSel
@@ -421,11 +429,10 @@ function drawPips(input: SlingOverlayInput): void {
       : phase === 'held' ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.4)';
     ctx.stroke();
 
-    const nameAlpha = isSel ? 1 : Math.max(input.intro, phase === 'free' ? 0.7 : 0);
     if (nameAlpha > 0.01) {
       ctx.globalAlpha *= nameAlpha;
       ctx.fillStyle = isSel ? '#11141a' : '#fff';
-      ctx.font = `700 ${isSel ? 15 : 13}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.font = `700 ${isSel ? 15 : 13}px ${TEXT_FACE}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(LIMB_SHORT[limb], p.x, p.y + 0.5);
@@ -446,14 +453,14 @@ function drawBodyPip(input: SlingOverlayInput): void {
 
   ctx.save();
   if (live) {
-    // Live: it glows and it breathes, so nobody can miss that it is on.
-    const glow = ctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, 48 + pulse * 10);
-    glow.addColorStop(0, 'rgba(255,143,60,0.55)');
-    glow.addColorStop(1, 'rgba(255,143,60,0)');
-    ctx.fillStyle = glow;
+    // Live: a ring going out from it, over and over, so nobody can miss that it is on.
+    const out = (now % 900) / 900;
+    ctx.globalAlpha = 1 - out;
+    ctx.strokeStyle = '#ff8f3c';
+    ctx.lineWidth = 5 * (1 - out) + 1;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 58 + pulse * 10, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(p.x, p.y, 26 + easeOut(out) * 34, 0, Math.PI * 2);
+    ctx.stroke();
   }
   ctx.globalAlpha = live ? 1 : 0.42;
   const r = isSel ? 27 : live ? 24 + pulse * 3 : 21;
@@ -478,7 +485,7 @@ function drawBodyPip(input: SlingOverlayInput): void {
   const nameAlpha = isSel || live ? 1 : Math.max(input.intro, 0.55);
   ctx.globalAlpha *= nameAlpha;
   ctx.fillStyle = isSel || live ? '#11141a' : '#fff';
-  ctx.font = `${live ? 900 : 700} ${live ? 12 : 11}px ui-sans-serif, system-ui, sans-serif`;
+  ctx.font = `${live ? 900 : 700} ${live ? 12 : 11}px ${TEXT_FACE}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(live ? 'DYNO!' : 'DYNO', p.x, p.y + 0.5);
@@ -544,7 +551,7 @@ function drawRuler(input: SlingOverlayInput): void {
   if (!ruler) return;
   const X = 10;
   ctx.save();
-  ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+  ctx.font = `700 11px ${TEXT_FACE}`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.shadowColor = 'rgba(0,0,0,0.6)';

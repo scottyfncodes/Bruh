@@ -13,28 +13,20 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
 }
 .board__grade {
   font-family: var(--font-display);
-  font-size: 2.6rem;
-  font-weight: 900;
+  font-size: 3rem;
   line-height: 1;
-  letter-spacing: -0.02em;
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
 }
-.board__gradenote {
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: var(--ink-faint);
-  letter-spacing: 0;
-}
+.board__gradenote { font-family: var(--font); font-size: var(--fs-sm); color: var(--ink-faint); }
 .board__tally {
   display: flex;
-  gap: 0.9rem;
+  gap: 1rem;
+  min-height: var(--tap);
   text-align: right;
   appearance: none;
   border: 0;
@@ -43,51 +35,75 @@
   cursor: pointer;
 }
 .board__tally div { display: flex; flex-direction: column; }
-.board__tally b { font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
-.board__tally span { font-size: 0.6875rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; }
-.board__tally { min-height: var(--tap); }
+.board__tally b { font-family: var(--font-display); font-size: 1.3rem; font-weight: 400; line-height: 1.1; }
+.board__tally span { font-size: var(--fs-xs); color: var(--ink-faint); }
 
-.daily {
+/* The painted wall with the route on it, down the side of a card. */
+.mapthumb {
+  flex: none;
+  align-self: stretch;
+  position: relative;
   display: block;
+  width: 5.2rem;
+  overflow: hidden;
+  background: var(--wall);
+}
+.mapthumb svg {
+  position: absolute;
+  inset: 0.3rem 0.25rem;
+  width: calc(100% - 0.5rem);
+  height: calc(100% - 0.6rem);
+  overflow: visible;
+}
+
+/* The practice wall and the daily: the two things here that are not on a grade. */
+.poster {
+  display: flex;
   width: 100%;
-  text-align: left;
-  margin: 0.75rem 0 0.4rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--daily) 40%, transparent);
+  min-height: 7rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  background: linear-gradient(140deg, color-mix(in srgb, var(--daily) 16%, var(--bg-raised)), var(--bg-raised));
+  background: var(--bg-raised);
+  text-align: left;
   cursor: pointer;
 }
-.daily:disabled { opacity: 0.55; cursor: default; }
-.daily__tag {
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--daily);
-}
-.daily__name {
+.poster:disabled { opacity: 0.55; cursor: default; }
+.poster .mapthumb { width: 7rem; }
+.poster__body { flex: 1; min-width: 0; align-self: center; padding: 0.85rem 1rem; }
+.poster__tag { font-size: var(--fs-sm); font-weight: 700; color: var(--poster); }
+.poster__name {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.3rem;
-  font-size: 1.15rem;
-  font-weight: 700;
+  margin-top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.15;
 }
-.daily__meta { margin-top: 0.25rem; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-dim); }
-
-.chip {
-  padding: 0.12rem 0.42rem;
-  border-radius: 0.3rem;
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  color: #0e1117;
+.poster__meta { margin-top: 0.3rem; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-dim); }
+.poster--lab { --poster: var(--lab); }
+.poster--daily { --poster: var(--daily); }
+/* For a first visit: the place to start, said plainly. */
+.poster.is-start { border: 2px solid var(--poster); }
+.poster__go {
+  display: inline-block;
+  margin-top: 0.7rem;
+  padding: 0.5rem 1.1rem 0.65rem;
+  border-radius: var(--r-sm);
+  background: var(--poster);
+  box-shadow: inset 0 -0.2rem 0 color-mix(in srgb, var(--poster) 62%, #140a12);
+  color: #14100d;
+  font-size: var(--fs-md);
+  font-weight: 700;
 }
 
 .board__tabs {
   display: flex;
   gap: 0.4rem;
-  margin: 1.2rem 0 0.9rem;
+  margin: 1.2rem 0 1rem;
   border-bottom: 1px solid var(--line);
 }
 .board__tabs button {
@@ -97,43 +113,37 @@
   min-height: var(--tap);
   padding: 0.6rem 0.15rem;
   margin-right: 1rem;
-  font-size: var(--fs-md);
-  font-weight: 700;
+  font-size: var(--fs-lg);
+  font-weight: 600;
   color: var(--ink-faint);
   cursor: pointer;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   margin-bottom: -1px;
 }
 .board__tabs .is-on { color: var(--ink); border-bottom-color: var(--good); }
 .pill {
   display: inline-block;
   margin-left: 0.35rem;
-  padding: 0.05rem 0.35rem;
+  padding: 0.05rem 0.4rem;
   border-radius: 0.6rem;
   background: var(--line-strong);
-  font-size: 0.6875rem;
+  font-size: var(--fs-xs);
 }
 
-.gradeblock { margin-bottom: 1.5rem; }
+.gradeblock { margin-bottom: 1.6rem; }
 .gradeblock.is-locked { opacity: 0.6; }
 .gradeblock__head {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   margin: 0 0 0.6rem;
-  font-size: 0.9rem;
 }
-.gradeblock__count {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--ink-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
+.gradeblock__head .chip { padding-left: 0.9rem; padding-right: 0.9rem; font-size: 1.15rem; }
+.gradeblock__count { font-size: var(--fs-sm); font-weight: 500; color: var(--ink-faint); }
 
-.board__list { display: grid; gap: 0.5rem; }
+.board__list { display: grid; gap: 0.55rem; }
 .board__empty {
-  font-size: 0.85rem;
+  font-size: var(--fs-md);
   color: var(--ink-faint);
   line-height: 1.5;
   padding: 1.4rem 0.4rem;
@@ -144,56 +154,63 @@
   display: flex;
   align-items: stretch;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--tape, var(--line-strong));
   border-radius: var(--r-md);
   background: var(--bg-raised);
   overflow: hidden;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: background 0.15s ease;
 }
 .card:active { background: var(--panel); }
-.card.is-sent { border-color: rgba(95, 209, 160, 0.35); }
 .card__main {
   flex: 1;
   min-width: 0;
+  display: flex;
   appearance: none;
   border: 0;
   background: none;
   text-align: left;
-  padding: 0.75rem 0.4rem 0.75rem 0.9rem;
+  padding: 0;
   cursor: pointer;
 }
-.card__top { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
-.card__name { font-size: var(--fs-md); font-weight: 750; }
+.card__main:focus-visible { outline-offset: -2px; }
+.card__body { flex: 1; min-width: 0; align-self: center; padding: 0.7rem 0.2rem 0.75rem 0.85rem; }
+.card__top { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.card__name { font-size: 1.0625rem; font-weight: 700; line-height: 1.2; }
 .card__badge {
-  padding: 0.1rem 0.36rem;
+  padding: 0.08rem 0.4rem;
   border-radius: 0.25rem;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  background: rgba(95, 209, 160, 0.18);
-  color: var(--good);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  background: var(--good);
+  color: #14100d;
 }
-.card__badge--onsight { background: rgba(255, 215, 94, 0.18); color: #ffd75e; }
-.card__badge--fresh { background: transparent; color: var(--ink-faint); border: 1px solid var(--line-strong); }
-.card__setter { margin-top: 0.15rem; font-size: var(--fs-xs); color: var(--ink-faint); }
-.card__meta { margin-top: 0.35rem; font-size: var(--fs-xs); color: var(--ink-dim); }
+.card__badge--onsight { background: #ffd75e; }
+.card__badge--fresh { background: transparent; color: var(--ink-dim); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.card__setter { margin-top: 0.2rem; font-size: var(--fs-xs); line-height: 1.35; color: var(--ink-faint); }
+.card__meta { margin-top: 0.3rem; font-size: var(--fs-xs); font-weight: 500; color: var(--ink-dim); }
 .card__pin {
   flex: none;
+  display: grid;
+  place-items: center;
   width: 3rem;
   border: 0;
-  border-left: 1px solid var(--line);
   background: none;
   color: var(--ink-faint);
-  font-size: 1.1rem;
   cursor: pointer;
 }
+.card__pin svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .card__pin.is-on { color: #ffd75e; }
+.card__pin.is-on svg { fill: currentColor; }
 
 .board__locked {
   margin: -0.4rem 0 1.2rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--r-md);
   font-size: var(--fs-sm);
   line-height: 1.4;
   color: var(--ink-faint);
@@ -205,20 +222,6 @@
   font-size: var(--fs-xs);
   color: var(--ink-faint);
   line-height: 1.6;
-}
-
-.board__kit {
-  display: block;
-  width: 100%;
-  margin-top: 1.6rem;
-  padding: 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--bg-raised);
-  color: var(--ink);
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 /* The model's second opinion: the moves' grade, and what kind of climbing it is. */

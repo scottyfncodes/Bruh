@@ -10,6 +10,7 @@ import { SLING_LAB } from '../content/lab';
 import type { Difficulty } from '../content/generator';
 import { RouteSetter, type SetterState } from './RouteSetter';
 import { type ClimbMode, ModeTabs } from './ModeTabs';
+import { RouteMap } from './RouteMap';
 import { assessmentOf } from '../content/routeGrades';
 import './routelist.css';
 import './sling.css';
@@ -69,24 +70,27 @@ export function RouteList({
 
   const dailyCard = dailyRoute && (
     <button
-      className="daily"
+      className="poster poster--daily"
       disabled={outOfDaily}
       onClick={() => onClimb(dailyRoute, { daily: true })}
     >
-      <div className="daily__tag">Daily climb · {left}/3 left</div>
-      <div className="daily__name">
+      <MapThumb route={dailyRoute} />
+      <div className="poster__body">
+      <div className="poster__tag">Daily climb · {left}/3 left</div>
+      <div className="poster__name">
         <span className="chip" style={{ background: GRADE_COLOR[dailyRoute.grade] }}>
           {dailyRoute.grade}
         </span>
         {dailyRoute.name}
       </div>
-      <div className="daily__meta">
+      <div className="poster__meta">
         {daily.sent
           ? `Sent: ${daily.bestMoves} move${daily.bestMoves === 1 ? '' : 's'}, ${Math.round((daily.bestEfficiency ?? 0) * 100)}% efficiency${outOfDaily ? '. Back tomorrow.' : ''}`
           : !outOfDaily
             ? `Same route for everyone today. Three tries${dailyOnsight ? ' · onsight live' : ''}.`
             : 'Out of attempts. A new one tomorrow.'}
         {!isUnlocked(profile, dailyRoute.grade) && !daily.sent && !outOfDaily && ' Above your grade: a send scores, but opens no rungs.'}
+      </div>
       </div>
     </button>
   );
@@ -97,7 +101,7 @@ export function RouteList({
         <div>
           <div className="label">Your grade</div>
           <div className="board__grade">
-            {profile.topGrade ?? '–'}
+            {profile.topGrade ?? 'V?'}
             <span className="board__gradenote">
               {profile.topGrade ? 'highest send' : 'nothing sent yet'}
             </span>
@@ -112,15 +116,18 @@ export function RouteList({
 
       <ModeTabs mode="boulder" onMode={onMode} />
 
-      <button className={`lab${newcomer ? ' lab--start' : ''}`} onClick={() => onClimb(SLING_LAB, {})}>
-        <div className="lab__tag">{newcomer ? 'Start here · practice wall' : 'Practice wall'}</div>
-        <div className="lab__name">{SLING_LAB.name}</div>
-        <div className="lab__meta">
+      <button className={`poster poster--lab${newcomer ? ' is-start' : ''}`} onClick={() => onClimb(SLING_LAB, {})}>
+        <MapThumb route={SLING_LAB} color="#3fd4e8" />
+        <div className="poster__body">
+        <div className="poster__tag">{newcomer ? 'Start here · practice wall' : 'Practice wall'}</div>
+        <div className="poster__name">{SLING_LAB.name}</div>
+        <div className="poster__meta">
           {newcomer
             ? 'A minute to learn the throw: one of every move, nothing counted. Then try a V0.'
             : `${SLING_LAB.tagline} Not graded, not scored, not counted.`}
         </div>
-        {newcomer && <span className="lab__go">Try it</span>}
+        {newcomer && <span className="poster__go">Try it</span>}
+        </div>
       </button>
 
       {!newcomer && dailyCard}
@@ -138,7 +145,7 @@ export function RouteList({
         <section className="board__list">
           {projects.length === 0 ? (
             <p className="board__empty">
-              Nothing pinned. Star a route you keep falling off and it will wait for you here.
+              Nothing pinned. Pin a route you keep falling off and it will wait for you here.
             </p>
           ) : (
             projects.map((r) => (
@@ -204,6 +211,11 @@ export function RouteList({
   );
 }
 
+/** The route itself, down the side of its card. The card already says its name. */
+function MapThumb({ route, color }: { route: Route; color?: string }) {
+  return <span className="mapthumb" aria-hidden="true"><RouteMap route={route} color={color} /></span>;
+}
+
 function RouteCard({
   route, profile, onClimb, onToggleProject,
 }: {
@@ -218,13 +230,15 @@ function RouteCard({
   const assessment = assessmentOf(route.id);
 
   return (
-    <div className={`card${rec.sent ? ' is-sent' : ''}`} style={{ ['--tape' as string]: GRADE_COLOR[route.grade] }}>
+    <div className={`card${rec.sent ? ' is-sent' : ''}`}>
       <button className="card__main" onClick={onClimb}>
+        <MapThumb route={route} />
+        <div className="card__body">
         <div className="card__top">
           <span className="card__name">{route.name}</span>
-          {rec.onsighted && <span className="card__badge card__badge--onsight">ONSIGHT</span>}
-          {rec.sent && !rec.onsighted && <span className="card__badge">SENT</span>}
-          {fresh && <span className="card__badge card__badge--fresh">ONSIGHT LIVE</span>}
+          {rec.onsighted && <span className="card__badge card__badge--onsight">Onsight</span>}
+          {rec.sent && !rec.onsighted && <span className="card__badge">Sent</span>}
+          {fresh && <span className="card__badge card__badge--fresh">Onsight live</span>}
         </div>
         <div className="card__setter">{setter.name}: “{setter.line}”</div>
         {assessment && (
@@ -240,13 +254,14 @@ function RouteCard({
               ? `${rec.best?.moves ?? '?'} move${rec.best?.moves === 1 ? '' : 's'} · ${Math.round((rec.best?.efficiency ?? 0) * 100)}% · ${rec.attempts} attempt${rec.attempts === 1 ? '' : 's'}`
               : `${projectStatus(rec, route.par)} · ${rec.attempts} attempt${rec.attempts === 1 ? '' : 's'} · best move ${rec.bestMove}`}
         </div>
+        </div>
       </button>
       <button
         className={`card__pin${rec.project ? ' is-on' : ''}`}
         onClick={onToggleProject}
         aria-label={rec.project ? 'Unpin project' : 'Pin as project'}
       >
-        ★
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1.2 6.2 3.2 3.3v1.7H6v-1.7l3.2-3.3zM12 14.2V21" /></svg>
       </button>
     </div>
   );

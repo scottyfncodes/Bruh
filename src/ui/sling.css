@@ -1,56 +1,6 @@
 /* Slingshot screen: everything else comes from climb.css. */
 
-.sling__tag {
-  color: #00e5ff;
-  letter-spacing: 0.12em;
-}
-
 .flash--slip .flash__grade { color: #ff8f3c; }
-
-.lab {
-  position: relative;
-  display: block;
-  width: 100%;
-  margin: 1rem 0 0;
-  padding: 0.85rem 1rem;
-  border: 1px dashed color-mix(in srgb, var(--lab) 70%, transparent);
-  border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--lab) 7%, var(--bg-raised));
-  color: var(--ink);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.lab__tag {
-  font-size: var(--fs-xs);
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--lab);
-}
-.lab__name { margin-top: 0.15rem; font-size: var(--fs-lg); font-weight: 800; }
-.lab__meta { margin-top: 0.25rem; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-dim); }
-/* For a first visit: the place to start, said plainly. */
-.lab--start {
-  padding: 1rem 1rem 1.05rem;
-  border-style: solid;
-  border-color: var(--lab);
-  background:
-    linear-gradient(140deg, color-mix(in srgb, var(--lab) 20%, var(--bg-raised)), var(--bg-raised));
-  box-shadow: 0 0 1.6rem -0.6rem color-mix(in srgb, var(--lab) 80%, transparent);
-}
-.lab--start .lab__meta { padding-right: 5.5rem; }
-.lab__go {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: var(--r-sm);
-  background: var(--lab);
-  color: #0e1117;
-  font-size: var(--fs-sm);
-  font-weight: 900;
-}
 
 /* --- the pump --- */
 
@@ -91,7 +41,7 @@
 .stamina--small .body,
 .stamina--small .tech { display: none; }
 .stamina--small .juice { margin-top: 0.3rem; }
-.stamina--small .stamina__word { font-size: 0.625rem; }
+.stamina--small .stamina__word { font-size: 0.6875rem; }
 .stamina__fold {
   width: 0.6rem;
   height: 0.6rem;
@@ -113,11 +63,9 @@
   margin-bottom: 0.22rem;
 }
 .stamina__label {
-  font-size: 0.6875rem;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--ink-dim);
 }
 .stamina__word {
   font-size: var(--fs-xs);
@@ -166,8 +114,7 @@
 /* Recovering: the track breathes green, and a slow sheen runs back down the
    bar — faster and brighter the faster it is coming back. */
 .stamina[data-trend='recovering'] .stamina__track {
-  border-color: rgba(110, 242, 180, 0.6);
-  box-shadow: 0 0 calc(2px + var(--recover, 0) * 8px) rgba(110, 242, 180, 0.35);
+  border-color: rgba(110, 242, 180, 0.9);
 }
 .stamina__fill::after {
   content: '';
@@ -224,7 +171,7 @@
   height: 100%;
   transform-origin: left center;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #b8401d, #ff8f3c 60%, #ffd75e);
+  background: var(--dyno);
   transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .juice.is-bump .juice__track { animation: juiceBump 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
@@ -234,7 +181,7 @@
 }
 .juice.is-ready .juice__track {
   border-color: #ffd75e;
-  box-shadow: 0 0 0.9rem rgba(255, 143, 60, 0.85);
+  box-shadow: 0 0 0 2px rgba(255, 215, 94, 0.45);
   animation: juiceReady 0.7s ease-in-out infinite;
 }
 .juice.is-ready .juice__fill {
@@ -242,7 +189,7 @@
   background-size: 200% 100%;
   animation: juiceShine 0.9s linear infinite;
 }
-.juice.is-ready .juice__word { color: #ffd75e; font-weight: 900; letter-spacing: 0.06em; }
+.juice.is-ready .juice__word { color: #ffd75e; font-weight: 800; }
 @keyframes juiceReady {
   0%, 100% { filter: brightness(1); }
   50% { filter: brightness(1.6); }
@@ -271,21 +218,16 @@
 .flash--dyno .flash__grade,
 .flash--stuck-it .flash__grade,
 .flash--dyno-ready .flash__grade {
-  font-size: 3.1rem;
-  font-style: italic;
-  letter-spacing: -0.01em;
+  font-size: 3.4rem;
   animation: dynoSlam 0.45s cubic-bezier(0.2, 1.9, 0.35, 1);
 }
 .flash--dyno .flash__grade { color: #ff8f3c; }
 /* An ordinary stick: the same green as the perfect pop on the wall. */
 .flash--stuck .flash__grade { color: #6ef2b4; }
 .flash--stuck-it .flash__grade {
-  font-size: 3.8rem;
-  background: linear-gradient(180deg, #fff6c9, #ffd75e 45%, #ff8f3c);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0.25rem 1.2rem rgba(255, 143, 60, 0.8));
+  font-size: 4rem;
+  color: #ffd75e;
+  text-shadow: 0 0.07em 0 #b8501d;
 }
 .flash--dyno-ready .flash__grade { font-size: 2.4rem; color: #ffd75e; }
 @keyframes dynoSlam {
@@ -305,10 +247,8 @@
 .body__meter span,
 .body__breath span {
   display: block;
-  font-size: 0.625rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.6875rem;
+  font-weight: 600;
   color: var(--ink-faint);
   margin-bottom: 0.14rem;
 }
@@ -368,9 +308,9 @@
 }
 .climb__stats--tread { gap: 0.5rem; }
 .climb__stats--tread .treadhud__time {
-  font-family: var(--font-display);
+  font-family: var(--font);
   font-size: var(--fs-md);
-  font-weight: 900;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #fff;
 }
@@ -387,10 +327,8 @@
 .heighthud { left: calc(var(--safe-l) + 1.5rem); border-color: color-mix(in srgb, var(--highball) 45%, transparent); }
 .heighthud__now {
   font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 900;
+  font-size: 1.9rem;
   color: #f2c249;
-  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 .heighthud__of { font-size: var(--fs-xs); color: var(--ink-dim); margin-top: 0.15rem; }
@@ -410,7 +348,7 @@
   pointer-events: none;
 }
 .hbinfo__row { display: flex; gap: 0.7rem; align-items: baseline; }
-.hbinfo__height { font-size: 1.4rem; font-weight: 900; color: #f2a13c; white-space: nowrap; }
+.hbinfo__height { font-family: var(--font-display); font-size: 1.6rem; color: #f2a13c; white-space: nowrap; }
 .hbinfo__char { font-size: var(--fs-sm); color: var(--ink); line-height: 1.35; }
 .hbinfo__landing { margin-top: 0.4rem; font-size: var(--fs-xs); color: var(--ink-dim); line-height: 1.4; }
 

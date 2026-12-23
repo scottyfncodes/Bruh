@@ -38,32 +38,32 @@ export const BERNIE = {
   stripe: '#2b3f6b',
   /** The teal jacket over it. */
   jacket: '#2fa9a5',
-  slacks: '#efe7d6',
+  slacks: '#e9dfca',
   shades: '#0d0f14',
   hair: '#3a2a20',
-  skin: '#e0b48f',
-  shoe: '#a8845c',
-  chalkBag: '#6b5a44',
+  tash: '#2a1d17',
+  skin: '#dba27a',
+  shoe: '#9a5a30',
+  shoeDark: '#6d3b1e',
+  sole: '#1f1b1c',
+  belt: '#4a2f1f',
+  gold: '#e2b04a',
+  chalkBag: '#d9503f',
 } as const;
 
 export const GYM = {
-  wall: '#dcd8cd',
-  wallDark: '#c4bfb1',
-  seam: '#b0a894',
-  mat: '#34405c',
-  matEdge: '#262f45',
-  back: '#141720',
+  mat: '#3a4a6c',
+  matSeam: '#212a42',
+  matEdge: '#c9503c',
+  back: '#12151e',
   /** Off-route holds on the climbing wall: lighter and greyer than any tape. */
-  decor: '#b2a996',
+  decor: '#b3a995',
   /** The raised edge round the climbing wall. */
-  trim: '#3b4256',
+  trim: '#a87a48',
   /** Treadwall: brushed frame, the dark machine housings, and its colour. */
   steel: '#9aa3b4',
-  machine: '#394052',
+  machine: '#2f3546',
   treadAccent: '#9b8cff',
-  skin: '#e8b48c',
-  shirt: '#e6e2da',
-  shorts: '#4a5468',
 } as const;
 
 /** Rough visual weight per hold type, used to size the meshes. */

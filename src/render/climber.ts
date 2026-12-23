@@ -1,17 +1,23 @@
 import * as THREE from 'three';
 import type { LimbId, Pose, Vec2 } from '../game/types';
 import { isHand } from '../game/types';
-import { anchorFor, BODY } from '../game/body';
+import { anchorFor } from '../game/body';
 import { SLING_LIMITS } from '../game/sling';
 import { BERNIE } from './palette';
+import {
+  browGeometry, chalkBagGeometry, forearmGeometry, hairGeometry, handGeometry, headGeometry, hipsGeometry,
+  jacketGeometry, jacketTexture, shadesGeometry, shinGeometry, shirtTailGeometry, shoeGeometry, sleeveGeometry,
+  tashGeometry, thighGeometry,
+} from './bernieParts';
 import { ARM_Z, FOOT_Z, HAND_Z, HEAD_Z, HIP_Z, LEG_Z, TORSO_Z } from './depths';
 import { WallWarp, placeOn } from './fold';
 
 /**
  * The climber.
  *
- * A jointed puppet rather than a person: chunky limbs, a big readable head, and
- * no pretence that it is enjoying this. Everything is driven from the two
+ * A jointed puppet rather than a person: a big readable head, a jacket with
+ * the sleeves shoved up, loafers, and no pretence that it is enjoying this.
+ * The shapes are cut in bernieParts.ts; this is the rig that wears them. Everything is driven from the two
  * points the sim actually solves — hip and shoulder — plus wherever the four
  * limbs currently are. The renderer never invents body positions the sim did
  * not produce, which is what keeps a failure legible: if the climber looks
@@ -102,10 +108,6 @@ export function twoBoneJoint(
   return Math.abs(one.x - midX) >= Math.abs(two.x - midX) ? one : two;
 }
 
-function limbMaterial(color: string): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.02 });
-}
-
 const tmpB = new THREE.Vector3();
 const tmpD = new THREE.Vector3();
 const tmpN = new THREE.Vector3();
@@ -113,14 +115,14 @@ const tmpX = new THREE.Vector3();
 const tmpQ = new THREE.Quaternion();
 const tmpM = new THREE.Matrix4();
 
-/** A cylinder that can be re-aimed between two points each frame. */
+/** A limb segment that is re-aimed between two points each frame. */
 class Bone {
   mesh: THREE.Mesh;
-  constructor(radius: number, mat: THREE.Material) {
-    const g = new THREE.CylinderGeometry(radius, radius * 0.92, 1, 7, 1);
-    g.translate(0, 0.5, 0); // origin at the base so scaling stretches forward
+  /** The geometry runs along +y from its base, drawn at `length` metres. */
+  constructor(g: THREE.BufferGeometry, mat: THREE.Material, private length: number) {
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.castShadow = true;
+    this.mesh.receiveShadow = true;
   }
   /** From a to b on the wall, z out of it — through the warp, so a limb over a lip bends with it. */
   aim(warp: WallWarp, a: Vec2, b: Vec2, z: number): void {
@@ -136,7 +138,7 @@ class Bone {
     out.normalize();
     const side = tmpX.crossVectors(dir, out);
     this.mesh.quaternion.setFromRotationMatrix(tmpM.makeBasis(side, dir, out));
-    this.mesh.scale.set(1, len, 1);
+    this.mesh.scale.set(1, len / this.length, 1);
   }
 }
 
@@ -147,8 +149,8 @@ export class Climber {
   /** Carries the head onto the wall; the head itself only turns and lolls inside it. */
   private headMount = new THREE.Group();
 
-  private skinParts: THREE.Mesh[] = [];
   private torso: THREE.Mesh;
+  private neck: Bone;
   private head: THREE.Group;
   private brows: THREE.Mesh[] = [];
   /** Where the head is lolling, and how fast. Lags the body on purpose. */
@@ -158,52 +160,88 @@ export class Climber {
   private mouth: THREE.Mesh;
   private smile: THREE.Mesh;
   private hips: THREE.Mesh;
-  private bones: Record<LimbId, { upper: Bone; lower: Bone; end: THREE.Mesh }>;
+  /** The chalk bag swings off the belt, a beat behind the hips. */
+  private bag: THREE.Mesh;
+  private swing = 0;
+  private swingVel = 0;
+  private bones: Record<LimbId, { upper: Bone; lower: Bone; end: THREE.Mesh; open?: THREE.Mesh }>;
+  /** Everything he wears that catches a highlight, so the room can be hung on it. */
+  private shiny: { mat: THREE.MeshStandardMaterial; amount: number }[] = [];
+  private jacketMap: THREE.Texture | null;
 
   constructor() {
-    const skin = limbMaterial(BERNIE.skin);
+    // One material each for cloth, skin and leather; colour is in the vertices.
+    const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 });
+    const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.58 });
+    const leather = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34 });
+    const lacquer = new THREE.MeshStandardMaterial({ color: BERNIE.shades, roughness: 0.1 });
+    this.jacketMap = jacketTexture();
+    const jacket = new THREE.MeshStandardMaterial({
+      color: this.jacketMap ? '#ffffff' : BERNIE.jacket, map: this.jacketMap, roughness: 0.62, side: THREE.DoubleSide,
+    });
+    this.shiny.push(
+      { mat: skin, amount: 0.35 }, { mat: leather, amount: 0.8 }, { mat: lacquer, amount: 1.0 },
+      { mat: jacket, amount: 0.4 }, { mat: cloth, amount: 0.2 },
+    );
+    const solid = (g: THREE.BufferGeometry, m: THREE.Material) => {
+      const mesh = new THREE.Mesh(g, m);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    };
 
-    const torsoGeo = new THREE.CapsuleGeometry(0.125, BODY.torso * 0.66, 4, 10);
-    this.torso = new THREE.Mesh(torsoGeo, limbMaterial(BERNIE.jacket));
-    this.torso.castShadow = true;
+    this.torso = solid(jacketGeometry(), jacket);
+    this.torso.add(solid(shirtTailGeometry(), cloth));
     this.group.add(this.torso);
 
-    this.hips = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), limbMaterial(BERNIE.slacks));
-    this.hips.castShadow = true;
+    this.hips = solid(hipsGeometry(), cloth);
+    this.bag = solid(chalkBagGeometry(), cloth);
+    this.bag.position.set(0.045, -0.03, 0.188);
+    this.hips.add(this.bag);
     this.group.add(this.hips);
 
-    // Head, with just enough face to read an opinion off it.
-    this.head = new THREE.Group();
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.132, 14, 12), skin.clone());
-    skull.castShadow = true;
-    this.skinParts.push(skull);
-    this.head.add(skull);
+    this.neck = new Bone(new THREE.CylinderGeometry(0.052, 0.06, 0.2, 12).translate(0, 0.1, 0), new THREE.MeshStandardMaterial({ color: BERNIE.skin, roughness: 0.58 }), 0.2);
+    this.group.add(this.neck.mesh);
 
-    // The face is the readout, so the features are cartoon-sized. Small tidy
-    // features read as nothing at all once the head is forty pixels tall on a
-    // phone; these are big enough to act with.
-    const inkMat = new THREE.MeshBasicMaterial({ color: '#22252c' });
+    // The head. The face is the readout, so the features are cartoon-sized:
+    // small tidy ones read as nothing at all once it is forty pixels tall on
+    // a phone; these are big enough to act with.
+    this.head = new THREE.Group();
+    this.head.add(solid(headGeometry(), skin), solid(hairGeometry(), cloth), solid(tashGeometry(), cloth));
+    // Fully opaque, on purpose. You cannot see his eyes at all, which is the
+    // point of the character, and why the brows and the mouth have to do
+    // every bit of the expression on their own.
+    this.head.add(solid(shadesGeometry(), lacquer));
 
     // Two mouths, because one shape cannot both gape and grin. The capsule is
     // every open-mouthed expression; the arc is every closed-mouthed smile.
-    const mouthGeo = new THREE.CapsuleGeometry(0.03, 0.028, 4, 10);
+    const ink = new THREE.MeshBasicMaterial({ color: '#2b1517' });
+    const mouthGeo = new THREE.CapsuleGeometry(0.03, 0.028, 4, 12);
     mouthGeo.rotateZ(Math.PI / 2);
-    this.mouth = new THREE.Mesh(mouthGeo, inkMat);
-    this.mouth.position.set(0, -0.056, 0.108);
+    this.mouth = new THREE.Mesh(mouthGeo, ink);
+    this.mouth.position.set(0, -0.056, 0.092);
+    // Teeth, along the top of the gape.
+    const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.011, 0.008), new THREE.MeshBasicMaterial({ color: '#f4ecdc' }));
+    teeth.position.set(0, 0.016, 0.027);
+    this.mouth.add(teeth);
     this.head.add(this.mouth);
 
     // A half torus turned upside down, which is a smile.
-    const smileGeo = new THREE.TorusGeometry(0.052, 0.012, 6, 14, Math.PI);
+    const smileGeo = new THREE.TorusGeometry(0.05, 0.0085, 6, 16, Math.PI);
     smileGeo.rotateZ(Math.PI);
-    this.smile = new THREE.Mesh(smileGeo, inkMat);
+    // Bent round the face, so a wide one does not leave it.
+    const sp = smileGeo.getAttribute('position');
+    for (let i = 0; i < sp.count; i++) sp.setZ(i, sp.getZ(i) - sp.getX(i) ** 2 * 7);
+    this.smile = new THREE.Mesh(smileGeo, ink);
     this.smile.position.set(0, -0.038, 0.108);
     this.smile.visible = false;
     this.head.add(this.smile);
 
-    // Two brows, so they can angle independently and actually scowl.
+    // Two brows, so they can go up independently.
     for (const sx of [-1, 1]) {
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.024, 0.02), inkMat);
+      const brow = new THREE.Mesh(browGeometry(), cloth);
       brow.position.set(sx * 0.058, 0.078, 0.112);
+      if (sx > 0) brow.scale.x = -1;
       this.brows.push(brow);
       this.head.add(brow);
     }
@@ -216,80 +254,36 @@ export class Climber {
     this.headMount.add(this.head);
     this.group.add(this.headMount);
 
-    // Cues that say back rather than front, so the turned head reads as a turn
-    // rather than as the whole body facing out. A chalk bag at the waist is the
-    // single most recognisable thing about a climber seen from behind.
-    const bagMat = limbMaterial(BERNIE.chalkBag);
-    const bag = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.072, 0.135, 12), bagMat);
-    bag.position.set(0.055, -0.055, 0.155);
-    bag.castShadow = true;
-    this.hips.add(bag);
-
-    // Chalky rim, because a used chalk bag is never clean.
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.08, 0.017, 6, 14),
-      limbMaterial('#efe9de'),
-    );
-    rim.rotation.x = Math.PI / 2;
-    rim.position.set(0.055, 0.012, 0.155);
-    this.hips.add(rim);
-
-    // The belt it hangs off, right around the waist.
-    const belt = new THREE.Mesh(
-      new THREE.TorusGeometry(0.125, 0.014, 6, 18),
-      limbMaterial('#3c3227'),
-    );
-    belt.rotation.x = Math.PI / 2;
-    belt.position.set(0, 0.03, 0.02);
-    this.hips.add(belt);
-
-    // Drawstring, with the two ends hanging.
-    for (const sx of [-1, 1]) {
-      const cord = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.006, 0.006, 0.07, 5),
-        limbMaterial('#efe9de'),
-      );
-      cord.position.set(0.055 + sx * 0.045, -0.02, 0.235);
-      cord.rotation.z = sx * 0.35;
-      this.hips.add(cord);
-    }
-
-
-
     const mk = (limb: LimbId) => {
       const hand = isHand(limb);
-      const mat = hand ? skin : limbMaterial(BERNIE.slacks);
-      const upper = new Bone(hand ? 0.052 : 0.068, hand ? mat.clone() : mat);
-      const lower = new Bone(hand ? 0.044 : 0.055, hand ? skin.clone() : limbMaterial(BERNIE.slacks));
-      if (hand) this.skinParts.push(upper.mesh, lower.mesh);
-      const footGeo = new THREE.BoxGeometry(0.1, 0.058, 0.17);
-      // Shift the shoe forward of the ankle so the toe points at the wall.
-      footGeo.translate(0, 0, -0.045);
-      const end = new THREE.Mesh(
-        hand ? new THREE.SphereGeometry(0.056, 8, 6) : footGeo,
-        hand ? skin.clone() : limbMaterial(BERNIE.shoe),
-      );
-      end.castShadow = true;
-      if (hand) this.skinParts.push(end);
+      const left = limb === 'LH' || limb === 'LF';
+      const upper = hand ? new Bone(sleeveGeometry(UPPER_ARM), cloth, UPPER_ARM) : new Bone(thighGeometry(UPPER_LEG), cloth, UPPER_LEG);
+      const lower = hand ? new Bone(forearmGeometry(LOWER_ARM, left), skin, LOWER_ARM) : new Bone(shinGeometry(LOWER_LEG), cloth, LOWER_LEG);
+      const end = hand ? solid(handGeometry(left ? -1 : 1, true), skin) : solid(shoeGeometry(left ? -1 : 1), leather);
+      const open = hand ? solid(handGeometry(left ? -1 : 1, false), skin) : undefined;
       this.group.add(upper.mesh, lower.mesh, end);
-      return { upper, lower, end };
+      if (open) this.group.add(open);
+      return { upper, lower, end, open };
     };
     this.bones = { LH: mk('LH'), RH: mk('RH'), LF: mk('LF'), RF: mk('RF') };
+  }
 
-    // Last, because the sleeves attach to arms that have to exist first.
-    this.dressAsBernie(inkMat);
+  /** The room's light, for the things on him that shine. */
+  setEnvironment(env: THREE.Texture | null): void {
+    for (const s of this.shiny) { s.mat.envMap = env; s.mat.envMapIntensity = s.amount; s.mat.needsUpdate = true; }
+  }
+
+  setWarp(warp: WallWarp): void {
+    this.warp = warp;
   }
 
   /**
    * Drives the whole rig from a pose plus wherever the four limbs are. Limbs
    * that are not on a hold get passed their dangling position by the caller,
    * so flails and swings come from one place rather than being faked here.
+   * `holding` closes a hand on what it has; an empty one splays its fingers.
    */
-  setWarp(warp: WallWarp): void {
-    this.warp = warp;
-  }
-
-  setPose(pose: Pose, limbs: Record<LimbId, Vec2>, mood: Mood = 'calm'): void {
+  setPose(pose: Pose, limbs: Record<LimbId, Vec2>, mood: Mood = 'calm', holding?: Record<LimbId, boolean>): void {
     const { hip, shoulder, head } = pose;
 
     const warp = this.warp;
@@ -309,6 +303,13 @@ export class Climber {
     this.lollVel *= LOLL_DAMPING;
     this.loll = clamp(this.loll + this.lollVel, -LOLL_LIMIT, LOLL_LIMIT);
     this.head.rotation.z = -pose.lean * 0.7 + this.loll;
+    this.swingVel = (this.swingVel - dx * 3.4 - this.swing * 0.09) * 0.94;
+    this.swing = clamp(this.swing + this.swingVel, -0.7, 0.7);
+    this.bag.rotation.z = this.swing;
+    // He does breathe.
+    const breath = 1 + Math.sin(performance.now() / 620) * 0.012;
+    this.torso.scale.set(breath, 1, breath);
+    this.neck.aim(warp, { x: shoulder.x, y: shoulder.y }, { x: head.x, y: head.y - 0.04 }, TORSO_Z);
 
     for (const limb of ['LH', 'RH', 'LF', 'RF'] as LimbId[]) {
       const rig = this.bones[limb];
@@ -327,7 +328,10 @@ export class Climber {
       const z = hand ? ARM_Z : LEG_Z;
       rig.upper.aim(warp, anchor, joint, z);
       rig.lower.aim(warp, joint, target, z);
-      placeOn(warp, rig.end, target.x, target.y, hand ? HAND_Z : FOOT_Z, Math.atan2(target.y - joint.y, target.x - joint.x));
+      const shut = !holding || holding[limb];
+      const end = rig.open && !shut ? rig.open : rig.end;
+      if (rig.open) { rig.open.visible = !shut; rig.end.visible = shut; }
+      placeOn(warp, end, target.x, target.y, hand ? HAND_Z : FOOT_Z, Math.atan2(target.y - joint.y, target.x - joint.x));
     }
 
     this.setMood(mood);
@@ -338,112 +342,9 @@ export class Climber {
    *
    * This is the strain readout — there are no coloured lines on the wall
    * telling you a limb is loaded, because you read that off a climber's face,
-   * not off a diagram. So the face has to carry it from across the room: eyes
-   * screw shut under load and go saucer-wide in panic, brows drive down into a
-   * scowl or fly up in alarm, and the mouth goes from a flat line to a full
-   * open yell. Subtle would be useless here.
+   * not off a diagram. So the face has to carry it from across the room, on
+   * brows and mouth alone. Subtle would be useless here.
    */
-  /**
-   * The Bernie kit: greying hair, sunglasses he never takes off, and a shirt
-   * loud enough to see from the café.
-   *
-   * The shades are the whole problem with this look, because the eyes are how
-   * effort is read. So the lenses are dark but translucent: they read as
-   * sunglasses from any distance and the eyes still show through them. Solid
-   * black lenses would have cost the face half its range.
-   */
-  private dressAsBernie(inkMat: THREE.Material): void {
-    // Hair: grey, over the back and sides, sitting well back off the forehead.
-    // Bringing it any further forward turns it into a swim cap and buries the
-    // brows, which are half the expression.
-    const hairMat = new THREE.MeshStandardMaterial({ color: BERNIE.hair, roughness: 0.9 });
-    const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.139, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.44),
-      hairMat,
-    );
-    hair.position.set(0, 0.026, -0.03);
-    hair.rotation.x = -0.22;
-    hair.castShadow = true;
-    this.head.add(hair);
-
-    // The moustache. With the eyes behind opaque lenses this and the brows are
-    // what make him identifiable at all.
-    const tash = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.026, 0.03), inkMat);
-    tash.position.set(0, -0.028, 0.116);
-    this.head.add(tash);
-    for (const sx of [-1, 1]) {
-      const end = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.028), inkMat);
-      end.position.set(sx * 0.052, -0.034, 0.114);
-      end.rotation.z = sx * -0.3;
-      this.head.add(end);
-    }
-
-    // Sideburns, because it is that kind of decade.
-    for (const sx of [-1, 1]) {
-      const burn = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.055, 0.05), hairMat);
-      burn.position.set(sx * 0.125, 0.01, 0.01);
-      this.head.add(burn);
-    }
-
-    // Sunglasses: two lenses, a bridge, and arms going back over the ears.
-    // Fully opaque, and unlit so no highlight softens them. You cannot see his
-    // eyes at all, which is the point of the character and the reason the brows
-    // and the mouth have to do every bit of the expression on their own.
-    const lensMat = new THREE.MeshBasicMaterial({ color: BERNIE.shades });
-    const glasses = new THREE.Group();
-    for (const sx of [-1, 1]) {
-      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.07, 0.014), lensMat);
-      // In front of the eyeball's front face (~0.126), or the eye renders
-      // through the lens and the shades read as pale reading glasses.
-      lens.position.set(sx * 0.058, 0.022, 0.138);
-      glasses.add(lens);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.011, 0.1), inkMat);
-      arm.position.set(sx * 0.1, 0.03, 0.07);
-      glasses.add(arm);
-    }
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.011, 0.012), inkMat);
-    bridge.position.set(0, 0.03, 0.138);
-    glasses.add(bridge);
-    this.head.add(glasses);
-
-    // Seen from behind he is mostly jacket, so the striped shirt shows the way
-    // it actually would: an untucked tail below the hem, and a bit at the neck.
-    const shirtMat = new THREE.MeshStandardMaterial({ color: BERNIE.shirt, roughness: 0.85 });
-    const stripeMat = new THREE.MeshStandardMaterial({ color: BERNIE.stripe, roughness: 0.85 });
-
-    const tail = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.128, 0.122, 0.16, 14, 1, true),
-      shirtMat,
-    );
-    tail.position.y = -BODY.torso * 0.4;
-    this.torso.add(tail);
-    for (let i = -1; i <= 1; i++) {
-      const stripe = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.1295, 0.1295, 0.032, 14, 1, true),
-        stripeMat,
-      );
-      stripe.position.y = -BODY.torso * 0.4 + i * 0.05;
-      this.torso.add(stripe);
-    }
-
-    // A band of shirt at the neck, above the jacket collar.
-    const neckBand = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.108, 0.112, 0.05, 12, 1, true),
-      shirtMat,
-    );
-    neckBand.position.y = BODY.torso * 0.4;
-    this.torso.add(neckBand);
-
-    // Collar.
-    const collar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.118, 0.022, 6, 14),
-      new THREE.MeshStandardMaterial({ color: BERNIE.jacket, roughness: 0.82 }),
-    );
-    collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, BODY.torso * 0.42, 0.02);
-    this.torso.add(collar);
-  }
-
   private setMood(mood: Mood): void {
     type Face = {
       /**
@@ -479,13 +380,13 @@ export class Climber {
     const F: Record<Mood, Face> = {
       calm:       { brow: 0,     browY: 0.072, browSkew: 0,     grin: true,  mouth: [1, 1],       mouthY: -0.038, head: [1, 1] },
       keen:       { brow: -0.12, browY: 0.079, browSkew: 0.012, grin: true,  mouth: [1.3, 1.2],   mouthY: -0.04,  head: [1, 1] },
-      impressed:  { brow: -0.28, browY: 0.086, browSkew: 0.022, grin: true,  mouth: [1.7, 1.6],   mouthY: -0.042, head: [1.01, 1.01] },
+      impressed:  { brow: -0.28, browY: 0.086, browSkew: 0.022, grin: true,  mouth: [1.4, 1.35],  mouthY: -0.042, head: [1.01, 1.01] },
       surprised:  { brow: -0.42, browY: 0.092, browSkew: 0.03,  grin: false, mouth: [1.25, 1.7],  mouthY: -0.064, head: [1.01, 1.03] },
       astonished: { brow: -0.56, browY: 0.098, browSkew: 0.036, grin: false, mouth: [1.5, 2.15],  mouthY: -0.072, head: [1.02, 1.05] },
       shocked:    { brow: -0.68, browY: 0.104, browSkew: 0.014, grin: false, mouth: [1.6, 2.05],  mouthY: -0.078, head: [0.99, 1.06] },
       whooping:   { brow: -0.62, browY: 0.101, browSkew: 0,     grin: false, mouth: [2.0, 2.25],  mouthY: -0.082, head: [1.03, 1.07] },
-      delighted:  { brow: -0.2,  browY: 0.088, browSkew: 0.04,  grin: true,  mouth: [2.0, 1.65],  mouthY: -0.036, head: [1, 1] },
-      dazed:      { brow: -0.04, browY: 0.076, browSkew: 0.05,  grin: true,  mouth: [1.6, 0.85],  mouthY: -0.034, head: [1.04, 0.98] },
+      delighted:  { brow: -0.2,  browY: 0.088, browSkew: 0.04,  grin: true,  mouth: [1.45, 1.4],  mouthY: -0.04, head: [1, 1] },
+      dazed:      { brow: -0.04, browY: 0.076, browSkew: 0.05,  grin: true,  mouth: [1.35, 0.85], mouthY: -0.036, head: [1.04, 0.98] },
     };
     const f = F[mood];
 
@@ -519,5 +420,6 @@ export class Climber {
         else m.dispose();
       }
     });
+    this.jacketMap?.dispose();
   }
 }

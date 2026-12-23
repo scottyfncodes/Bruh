@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import type { Hold, LimbId, Pose, Route, Vec2 } from '../game/types';
-import { WALL, DECOR } from '../content/wall';
+import { WALL } from '../content/wall';
 import { GRADE_COLOR, GYM } from './palette';
+import { buildCave, buildFloor, buildMotes, wallPanel } from './gym';
+import { Pace } from './pace';
+import { gymEnvironment, resinMaterial } from './materials';
 import { contactRadius } from '../game/holds';
 import { HOLD_Z } from './depths';
 import { holdGeometry } from './holdGeometry';
@@ -9,19 +12,25 @@ import { Climber, type Mood } from './climber';
 import { WallWarp, placeOn, surfaceStrip } from './fold';
 import { type WallProfile, FLAT } from '../game/profile';
 import { PANEL, PANEL_HALF_WIDTH } from '../game/tread';
-import { CAVE_LOOK, SIDE_LOOK, SLAT_LOOK, TOWER_LOOK, type WallLook, contactShadowTexture, wallTexture } from './wallTexture';
+import { SIDE_LOOK, SLAT_LOOK, contactShadowTexture, tagTexture } from './wallTexture';
 
 /**
  * The gym, rendered.
  *
- * Readability is the whole brief, and the art direction serves it: the
- * climbing wall is warm, used plywood with its T-nut grid showing — the
- * brightest surface in the room — set into darker painted walls either side,
- * so the eye goes to the part you can climb. The holds are the stars: taped
- * colours, a little gloss, a soft contact shadow under each so you can see
- * how far they stand out. Off-route holds are there but quiet. Bernie is the
- * only other saturated thing on screen. Nothing here is trying to look like a
- * photograph; it is trying to look like a gym you want to climb in.
+ * Readability is the whole brief, and the art direction serves it: a gym
+ * after hours with the lamps still on over one wall. That wall is warm, used
+ * plywood with its T-nut grid showing — the brightest surface in the room —
+ * and the light rakes down across it from the upper right, so every hold
+ * throws a shadow that says how far it stands out. The holds are cast resin
+ * in the route's tape colour, bolted on and chalked where hands go. Off-route
+ * holds are there but quiet. Bernie is the only other saturated thing on
+ * screen.
+ *
+ * It has to run on a phone, so the mood is mostly baked: lamp pools and dark
+ * corners are vertex colours, the reflections are one small cube made at
+ * start-up and read only by the things that shine, and one light casts
+ * shadows. gym.ts builds the room; this file owns the camera, the route and
+ * the frame.
  *
  * The tread wall is its own machine: a narrow leaning frame with a belt of
  * slats that rolls down, a hood over the top roller and a skirt at the
@@ -48,6 +57,11 @@ export const FRAME_MIN = 2.3;
 export const FRAME_MAX = 7.5;
 export const ORBIT_LIMIT = 0.5;
 
+/** How far each shape's contact shadow spreads, in contact radii. */
+const SHADOW: Partial<Record<Hold['type'], [number, number]>> = {
+  crimp: [2.7, 1.45], sidepull: [2.7, 1.6], gaston: [2.7, 1.6], pinch: [1.9, 2.7], volume: [2.8, 2.7],
+};
+
 const FOV = 42;
 /** How far under a leaning wall the camera drops, as a share of the lean. */
 const CAMERA_UNDER = 0.45;
@@ -70,6 +84,7 @@ export class WallScene {
   private climber = new Climber();
   private holdGroup = new THREE.Group();
   private holdMeshes = new Map<number, THREE.Mesh>();
+  private tags: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>[] = [];
   /** Where each streamed (tread) hold is up the belt, for clipping to it. */
   private holdY = new Map<number, number>();
   private canvas: HTMLCanvasElement;
@@ -91,7 +106,14 @@ export class WallScene {
   private blobGeo = new THREE.PlaneGeometry(1, 1);
   /** The canvas's CSS size as of the last resize, for projecting without a layout read. */
   private size = { w: 1, h: 1 };
+  /** The most device pixels per CSS pixel to draw. Comes down on a device that cannot keep up. */
+  private sharpness = 2;
+  private pace = new Pace();
   private scratch = new THREE.Vector3();
+  /** What the shiny things reflect. */
+  private env: THREE.WebGLRenderTarget;
+  private motes = buildMotes();
+  private calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -102,7 +124,7 @@ export class WallScene {
     // A neutral tone map keeps the taped hold colours true while letting the
     // lit wall roll off gently instead of clipping flat.
     this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.08;
     this.renderer.shadowMap.enabled = true;
     // PCFSoftShadowMap is deprecated in r185 (it falls back to PCF with a
     // console warning); PCF with a radius gives the same soft edge.
@@ -112,7 +134,9 @@ export class WallScene {
     const r0 = canvas.getBoundingClientRect();
     this.size = { w: r0.width || 1, h: r0.height || 1 };
     this.plane.add(this.wallGroup, this.holdGroup, this.climber.group);
-    this.scene.add(this.plane, this.treadFrame);
+    this.scene.add(this.plane, this.treadFrame, this.motes.points);
+    this.env = gymEnvironment(this.renderer);
+    this.climber.setEnvironment(this.env.texture);
     const blob = contactShadowTexture();
     if (blob) this.blobMat = new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false, toneMapped: false });
     this.buildEnvironment();
@@ -123,55 +147,40 @@ export class WallScene {
   // --- environment -------------------------------------------------------
 
   private buildEnvironment(): void {
-    const w = (WALL.maxX - WALL.minX) * 4;
-    const cx = (WALL.minX + WALL.maxX) / 2;
     // The room falls away into the dark at the far sides of a wide screen.
-    this.scene.fog = new THREE.Fog(GYM.back, 12, 26);
+    this.scene.fog = new THREE.Fog(GYM.back, 11, 24);
+    this.scene.add(...buildFloor());
 
-    const mat = new THREE.Mesh(
-      new THREE.BoxGeometry(w + 2, 0.34, 2.6),
-      new THREE.MeshStandardMaterial({ color: GYM.mat, roughness: 0.92 }),
-    );
-    mat.position.set(cx, -0.17, 1.2);
-    mat.receiveShadow = true;
-    this.scene.add(mat);
-    // The mat's front edge, a band of the darker vinyl, so it reads as a pad and not a floor.
-    const lip = new THREE.Mesh(
-      new THREE.BoxGeometry(w + 2, 0.06, 0.08),
-      new THREE.MeshStandardMaterial({ color: GYM.matEdge, roughness: 0.9 }),
-    );
-    lip.position.set(cx, 0.0, 2.48);
-    this.scene.add(lip);
-
-    this.scene.add(new THREE.HemisphereLight('#f6efe2', '#2c3246', 1.35));
-    const key = new THREE.DirectionalLight('#fff3df', 2.3);
-    key.position.set(2.6, 5.2, 4.2);
+    // The lamps: one warm key from high on the right, raking.
+    const key = new THREE.DirectionalLight('#ffe9c9', 3.0);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
-    key.shadow.radius = 3;
+    key.shadow.radius = 2;
+    key.shadow.intensity = 0.86;
     key.shadow.camera.near = 1;
-    key.shadow.camera.far = 16;
-    // Tall enough for the long routes up the cave.
+    key.shadow.camera.far = 18;
+    // Tall enough for the widest the camera goes.
     const s = Math.max(4.2, WALL.maxY / 2 + 1.5);
     key.shadow.camera.left = -s;
     key.shadow.camera.right = s;
     key.shadow.camera.top = s;
     key.shadow.camera.bottom = -s;
-    key.shadow.bias = -0.0012;
+    key.shadow.bias = -0.0005;
+    key.shadow.normalBias = 0.004;
     this.scene.add(key, key.target);
-    key.target.position.set(0, 2, 0);
     this.key = key;
     this.scene.add(this.padGroup);
 
+    // The dark room's own light: cool from above, the mats' blue from below.
+    this.scene.add(new THREE.HemisphereLight('#d6def2', '#625c64', 1.25));
     // A cool rim from the other side: edges on the holds and on Bernie.
-    const fill = new THREE.DirectionalLight('#c9dcff', 0.65);
-    fill.position.set(-3.4, 1.4, 3);
+    const fill = new THREE.DirectionalLight('#9dbcff', 0.8);
+    fill.position.set(-4.2, 0.6, 2.2);
     this.scene.add(fill);
-
     // From the mat, up: a roof faces the floor, and without this its holds
     // are shapes in the dark. Gyms light their caves too.
-    const under = new THREE.DirectionalLight('#f4ead8', 0.75);
-    under.position.set(0.8, -3, 4);
+    const under = new THREE.DirectionalLight('#ffe2bd', 1.25);
+    under.position.set(0.8, -3.4, 2.6);
     this.scene.add(under);
   }
 
@@ -193,82 +202,7 @@ export class WallScene {
       }
     }
     if (this.tread) this.buildTread();
-    else this.buildCave();
-  }
-
-  /** A strip of wall in a look. */
-  private panel(look: WallLook, x0: number, x1: number, y0: number, y1: number, z = 0, roughness = 0.95): THREE.Mesh {
-    const map = wallTexture(look);
-    const m = new THREE.Mesh(
-      surfaceStrip(this.warp, x0, x1, y0, y1, z),
-      new THREE.MeshStandardMaterial({ color: map ? '#ffffff' : look.base, map, roughness, metalness: 0, side: THREE.DoubleSide }),
-    );
-    m.receiveShadow = true;
-    return m;
-  }
-
-  /**
-   * The cave, the shape the route says. Generously oversized: at a wide
-   * desktop aspect the camera sees far more wall than the climbable area, and
-   * running out of gym looks like a bug — so past the climbing wall there is
-   * more gym, painted dark and set with other people's problems, quiet.
-   */
-  private buildCave(): void {
-    const warp = this.warp;
-    const w = (WALL.maxX - WALL.minX) * 4;
-    const h = WALL.maxY * 2.6;
-    const cx = (WALL.minX + WALL.maxX) / 2;
-    const y0 = -0.6;
-    const y1 = h - 0.6;
-    const edge = 0.08;
-    const left = WALL.minX - edge;
-    const right = WALL.maxX + edge;
-
-    this.wallGroup.add(this.panel(this.tower ? TOWER_LOOK : CAVE_LOOK, left, right, y0, y1));
-    this.wallGroup.add(this.panel(SIDE_LOOK, cx - w / 2, left, y0, y1, -0.002));
-    this.wallGroup.add(this.panel(SIDE_LOOK, right, cx + w / 2, y0, y1, -0.002));
-
-    // The climbing wall's edges: a raised trim, so it reads as a built
-    // feature with an arête on each side rather than paint on a flat board.
-    const trimMat = new THREE.MeshStandardMaterial({ color: GYM.trim, roughness: 0.6, metalness: 0.15 });
-    for (const x of [left, right]) {
-      for (let y = y0; y < y1; y += 0.5) {
-        const seg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.52, 0.05), trimMat);
-        placeOn(warp, seg, x, y + 0.25, 0.022);
-        seg.castShadow = true;
-        this.wallGroup.add(seg);
-      }
-    }
-
-    // Off-route holds: dressing, and the reason reading a line is a skill.
-    // Quiet: lighter and greyer than any route colour, so the line pops.
-    const decorMat = new THREE.MeshStandardMaterial({ color: GYM.decor, roughness: 0.95, metalness: 0 });
-    for (const d of DECOR) {
-      const m = new THREE.Mesh(holdGeometry(d.type), decorMat);
-      m.userData.sharedGeometry = true;
-      placeOn(warp, m, d.x, d.y, HOLD_Z, d.roll);
-      m.scale.setScalar(contactRadius(d.size, d.type));
-      m.castShadow = true;
-      this.wallGroup.add(m);
-    }
-    // The neighbouring walls' problems, in their own colours but sunk into
-    // the dark paint: the gym is busy, it is just not your route.
-    let seed = 0x2545f491;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
-    const types: Hold['type'][] = ['jug', 'crimp', 'sloper', 'pinch', 'pocket', 'foothold', 'volume'];
-    const tones = ['#5b6b5e', '#5d5a72', '#6e5a4f', '#4f6273', '#6b6450'];
-    const sideMats = tones.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }));
-    for (let i = 0; i < 70; i++) {
-      const sgn = rnd() < 0.5 ? -1 : 1;
-      const x = sgn * (WALL.maxX + 0.45 + rnd() * 4.5);
-      const y = 0.3 + rnd() * (WALL.maxY + 2);
-      const type = types[Math.floor(rnd() * types.length)];
-      const m = new THREE.Mesh(holdGeometry(type), sideMats[Math.floor(rnd() * sideMats.length)]);
-      m.userData.sharedGeometry = true;
-      placeOn(warp, m, x, y, HOLD_Z, rnd() * Math.PI * 2);
-      m.scale.setScalar(contactRadius(type === 'volume' ? 0.12 : 0.06 + rnd() * 0.05, type));
-      this.wallGroup.add(m);
-    }
+    else this.wallGroup.add(...buildCave(this.warp, this.tower, this.env.texture));
   }
 
   /**
@@ -285,16 +219,18 @@ export class WallScene {
     const room = (WALL.maxX - WALL.minX) * 4;
 
     // The room behind it: the gym wall, dark, a little behind the machine.
-    const back = this.panel(SIDE_LOOK, -room / 2, room / 2, -0.6, WALL.maxY * 2, -0.35);
+    const back = wallPanel(warp, SIDE_LOOK, -room / 2, room / 2, -0.6, WALL.maxY * 2, {
+      z: -0.35, cols: 24, shade: (x, y) => (0.95 - 0.7 * Math.min(1, Math.abs(x) / 5)) * Math.min(1, 0.5 + Math.max(0, y) * 0.3),
+    });
     this.treadFrame.add(back);
 
     // The belt: slats from below the skirt to above the hood, so the wrap is
     // never seen. It scrolls with the holds and wraps one slat at a time.
-    this.wallGroup.add(this.panel(SLAT_LOOK, -hw, hw, -0.6, PANEL + 0.36, 0, 0.85));
+    this.wallGroup.add(wallPanel(warp, SLAT_LOOK, -hw, hw, -0.6, PANEL + 0.36));
 
-    const steel = new THREE.MeshStandardMaterial({ color: GYM.steel, roughness: 0.45, metalness: 0.55 });
-    const dark = new THREE.MeshStandardMaterial({ color: GYM.machine, roughness: 0.7, metalness: 0.2 });
-    const accent = new THREE.MeshStandardMaterial({ color: GYM.treadAccent, roughness: 0.5, metalness: 0.1, emissive: GYM.treadAccent, emissiveIntensity: 0.25 });
+    const steel = new THREE.MeshStandardMaterial({ color: GYM.steel, roughness: 0.36, metalness: 0.85, envMap: this.env.texture, envMapIntensity: 1.1 });
+    const dark = new THREE.MeshStandardMaterial({ color: GYM.machine, roughness: 0.42, metalness: 0.35, envMap: this.env.texture, envMapIntensity: 0.9 });
+    const accent = new THREE.MeshStandardMaterial({ color: GYM.treadAccent, roughness: 0.5, metalness: 0.1, emissive: GYM.treadAccent, emissiveIntensity: 0.55 });
     const rail = (x: number) => {
       // Side rails: a box section running the length of the belt, standing proud of it.
       for (let y = -0.1; y < PANEL + 0.2; y += 0.4) {
@@ -358,6 +294,32 @@ export class WallScene {
       this.holdGroup.add(mesh);
       this.holdMeshes.set(hold.id, mesh);
     }
+    this.tagRoute(route, color);
+  }
+
+  /**
+   * The setter's tape: a strip under each starting hand and one under the
+   * finish, the way every gym marks them. Hung clear of the hold itself.
+   */
+  private tagRoute(route: Route, color: string): void {
+    for (const t of this.tags) { this.holdGroup.remove(t); t.geometry.dispose(); t.material.dispose(); }
+    this.tags = [];
+    const put = (id: number | undefined, word: 'START' | 'TOP') => {
+      const hold = route.holds.find((h) => h.id === id);
+      const map = tagTexture(word);
+      if (!hold || !map) return;
+      const r = contactRadius(hold.size, hold.type);
+      const tag = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.15, 0.05),
+        new THREE.MeshStandardMaterial({ map, color: word === 'TOP' ? '#ffffff' : new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.4), roughness: 0.8, transparent: true, alphaTest: 0.4 }),
+      );
+      tag.receiveShadow = true;
+      placeOn(this.warp, tag, hold.pos.x + 0.02, hold.pos.y - r - 0.045, 0.004, word === 'TOP' ? 0.05 : -0.07);
+      this.tags.push(tag);
+      this.holdGroup.add(tag);
+    };
+    for (const id of new Set([route.start.LH, route.start.RH])) put(id, 'START');
+    for (const id of route.finish) put(id, 'TOP');
   }
 
   /**
@@ -417,7 +379,7 @@ export class WallScene {
     this.plane.position.set(b.x - a.x, b.y - a.y, b.z - a.z);
     // The belt wraps one slat at a time — every slat is the same, so the jump
     // is invisible and a belt that runs for an hour never runs out of wall.
-    const seam = this.tread ? SLAT_LOOK.metres : CAVE_LOOK.metres;
+    const seam = SLAT_LOOK.metres;
     const wrap = Math.floor(metres / seam) * seam;
     const c = this.warp.point(0, wrap, 0);
     this.wallGroup.position.set(c.x - a.x, c.y - a.y, c.z - a.z);
@@ -435,14 +397,25 @@ export class WallScene {
       if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
     }
     if (!landing) return;
-    const colors = ['#2f4f7a', '#3b6aa0', '#2b5c8c'];
+    const colors = ['#274a72', '#c9503c', '#2f5c8c'];
     const width = landing.halfWidth * 2;
     for (let i = 0; i < landing.pads; i++) {
-      const pad = new THREE.Mesh(
-        new THREE.BoxGeometry(width - i * 0.06, 0.2, 1.35 - i * 0.04),
-        new THREE.MeshStandardMaterial({ color: colors[i % colors.length], roughness: 0.95 }),
-      );
-      pad.position.set(landing.centre, 0.1 + i * 0.205, 0.78);
+      // Stuffed, not solid: the faces belly out and the edges are piped.
+      const w = width - i * 0.06;
+      const d = 1.35 - i * 0.04;
+      const g = new THREE.BoxGeometry(w, 0.2, d, 14, 4, 8);
+      const p = g.getAttribute('position');
+      for (let k = 0; k < p.count; k++) {
+        const u = Math.cos((p.getX(k) / w) * Math.PI);
+        const t = Math.cos((p.getZ(k) / d) * Math.PI);
+        const v = Math.cos((p.getY(k) / 0.2) * Math.PI);
+        p.setXYZ(k, p.getX(k) * (1 + 0.012 * v), p.getY(k) * (0.86 + 0.18 * u ** 0.5 * t ** 0.5 || 0.86), p.getZ(k) * (1 + 0.03 * v));
+      }
+      g.computeVertexNormals();
+      const pad = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+        color: colors[i % colors.length], roughness: 0.72, envMap: this.env.texture, envMapIntensity: 0.3,
+      }));
+      pad.position.set(landing.centre, 0.1 + i * 0.2, 0.78);
       pad.receiveShadow = true;
       pad.castShadow = true;
       this.padGroup.add(pad);
@@ -451,25 +424,18 @@ export class WallScene {
 
   /** A hold's mesh: its taped colour, a little gloss, and a soft contact shadow behind it. */
   private holdMesh(hold: Hold, color: string, finish = false): THREE.Mesh {
-    const mesh = new THREE.Mesh(
-      holdGeometry(hold.type),
-      new THREE.MeshStandardMaterial({
-        color,
-        roughness: finish ? 0.38 : 0.55,
-        metalness: 0.04,
-        emissive: color,
-        emissiveIntensity: 0,
-      }),
-    );
+    const mesh = new THREE.Mesh(holdGeometry(hold.type, hold.id), resinMaterial(color, this.env.texture, finish ? 0.3 : 0.44));
     mesh.userData.sharedGeometry = true;
     this.placeHold(mesh, hold);
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
     if (this.blobMat) {
       // In the hold's own frame, which is scaled to its contact radius, so
       // the shadow is always the hold's size. A hair off the wall, under it.
       const blob = new THREE.Mesh(this.blobGeo, this.blobMat);
-      blob.position.set(0.06, -0.12, 0.004);
-      blob.scale.setScalar(hold.type === 'volume' ? 2.3 : 2.6);
+      const [w, h] = SHADOW[hold.type] ?? [2.7, 2.5];
+      blob.position.set(0, -0.04, 0.03);
+      blob.scale.set(w, h, 1);
       blob.renderOrder = -1;
       mesh.add(blob);
     }
@@ -500,10 +466,9 @@ export class WallScene {
 
   // --- climber -----------------------------------------------------------
 
-  setClimber(pose: Pose, limbs: Record<LimbId, Vec2>, mood: Mood): void {
-    this.climber.setPose(pose, limbs, mood);
+  setClimber(pose: Pose, limbs: Record<LimbId, Vec2>, mood: Mood, holding?: Record<LimbId, boolean>): void {
+    this.climber.setPose(pose, limbs, mood, holding);
   }
-
 
   setClimberVisible(visible: boolean): void {
     this.climber.group.visible = visible;
@@ -558,15 +523,17 @@ export class WallScene {
     const under = this.warp.angle(focusY - this.scroll) * CAMERA_UNDER;
     this.camera.position.set(
       f.x + Math.sin(orbit) * dist,
-      f.y - Math.sin(under) * dist * Math.cos(orbit) + Math.sin(orbit) * 0.1,
+      // Never under the mats: the lowest view is from lying on them.
+      Math.max(0.3, f.y - Math.sin(under) * dist * Math.cos(orbit) + Math.sin(orbit) * 0.1),
       f.z + Math.cos(under) * dist * Math.cos(orbit),
     );
     this.camera.lookAt(f.x, f.y, f.z);
     this.camera.updateMatrixWorld();
+    this.motes.points.position.set(f.x, f.y, f.z);
     // The key light goes up the wall with the camera, so a highball's top
     // casts shadows the way its bottom does.
     if (this.key) {
-      this.key.position.set(2.6, f.y + 3.2, 4.2);
+      this.key.position.set(3.4, f.y + 4.6, 4.4);
       this.key.target.position.set(0, f.y, 0);
       this.key.target.updateMatrixWorld();
     }
@@ -623,7 +590,8 @@ export class WallScene {
     this.size = { w: rect.width, h: rect.height };
     const w = Math.max(1, Math.floor(rect.width));
     const h = Math.max(1, Math.floor(rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.sharpness);
+    (this.motes.points.material as THREE.ShaderMaterial).uniforms.px.value = dpr * (h / 844);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -633,6 +601,13 @@ export class WallScene {
 
   render(): void {
     if (this.disposed) return;
+    const now = performance.now();
+    if (!this.calm) this.motes.tick(now / 1000);
+    // A sharp wall at fifteen frames a second is worse than a soft one at thirty.
+    if (this.sharpness > 1 && this.pace.tooSlow(now)) {
+      this.sharpness = this.sharpness > 1.5 ? 1.5 : 1;
+      this.resize();
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -649,7 +624,7 @@ export class WallScene {
     const geometries = new Set<THREE.BufferGeometry>();
     const materials = new Set<THREE.Material>();
     this.scene.traverse((o) => {
-      if (!(o instanceof THREE.Mesh)) return;
+      if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;
       if (!o.userData.sharedGeometry && o.geometry !== this.blobGeo) geometries.add(o.geometry);
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) materials.add(m);
     });
@@ -657,6 +632,7 @@ export class WallScene {
     for (const m of materials) m.dispose();
     this.blobGeo.dispose();
     this.key?.shadow.map?.dispose();
+    this.env.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }

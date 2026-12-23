@@ -37,7 +37,7 @@ export function RouteSetter({
   const rec = route ? recordFor(profile, route.id) : null;
   return (
     <section className="setter">
-      <div className="setter__tag">Route setter</div>
+      <h2 className="setter__tag">Route setter</h2>
       <div className="setter__levels" role="tablist" aria-label="Difficulty">
         {DIFFICULTIES.map((d) => (
           <button

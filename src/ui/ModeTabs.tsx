@@ -1,8 +1,8 @@
 import './modes.css';
 
 /**
- * The three ways to climb, side by side at the top of every board. Each has
- * its own colour so you always know which wall you are looking at.
+ * The three ways to climb, side by side at the top of every board. Each is a
+ * picture of its own wall (`npm run gen:art`), so you pick with your eyes.
  */
 export type ClimbMode = 'boulder' | 'highball' | 'tread';
 
@@ -29,6 +29,7 @@ export function ModeTabs({ mode, onMode }: { mode: ClimbMode; onMode: (m: ClimbM
           onClick={() => onMode(m.id)}
           aria-pressed={m.id === mode}
         >
+          <img className="modes__wall" src={`./art/mode-${m.id}.webp`} width={180} height={120} alt="" draggable={false} />
           <span className="modes__name">{m.name}</span>
           <span className="modes__sub">{m.sub}</span>
         </button>

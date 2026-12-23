@@ -2,9 +2,7 @@
   position: fixed;
   inset: 0;
   overflow-y: auto;
-  background:
-    radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
-    var(--bg-sunk);
+  background: var(--bg);
   touch-action: pan-y;
 }
 .result__sheet {
@@ -14,17 +12,14 @@
   animation: resultIn 0.4s ease;
 }
 .result__head { text-align: center; }
+/* The word off the wall, in the route's own colour. */
 .result__sent {
   display: inline-block;
   font-family: var(--font-display);
-  font-size: 3rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: #fff;
-  -webkit-text-stroke: 2px #0e1117;
-  paint-order: stroke fill;
-  text-shadow: 0 0.25rem 0 var(--accent), 0 0.6rem 1.6rem rgba(0, 0, 0, 0.5);
+  font-size: 4.4rem;
+  line-height: 0.95;
+  color: var(--accent);
+  text-shadow: 0 0.09em 0 color-mix(in srgb, var(--accent) 45%, #0b0d13);
   transform: rotate(-4deg);
   animation: sentStamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
@@ -40,14 +35,7 @@
   gap: 0.5rem;
   margin: 0.9rem 0 0;
   font-size: 1.5rem;
-  letter-spacing: -0.015em;
-}
-.result__grade {
-  padding: 0.14rem 0.42rem;
-  border-radius: 0.3rem;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: #11141a;
+  font-weight: 700;
 }
 .result__verdict { margin: 0.4rem 0 0; font-size: var(--fs-md); color: var(--ink-dim); }
 
@@ -74,65 +62,34 @@
 }
 .result__tabs .is-on { background: var(--panel); color: var(--ink); }
 
-.effring { position: relative; width: 9.5rem; height: 9.5rem; margin: 0.5rem auto 1.4rem; }
+/* What you climbed, beside how well you climbed it. */
+.result__how { display: flex; align-items: center; justify-content: center; gap: 1.6rem; margin: 0 0 1.4rem; }
+.result__how .mapthumb { align-self: auto; width: 7.4rem; height: 9rem; border-radius: var(--r-sm); }
+.effring { position: relative; width: 9rem; height: 9rem; }
 .effring__svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.effring__track { fill: none; stroke: var(--line); stroke-width: 7; }
+.effring__track { fill: none; stroke: var(--line); stroke-width: 10; }
 .effring__bar {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 7;
+  stroke-width: 10;
   stroke-linecap: round;
   transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .effring__num {
-  font-family: var(--font-display);
   position: absolute;
-  inset: 0;
+  inset: 0 0 1rem;
   display: grid;
   place-items: center;
-  font-size: 2.6rem;
-  font-weight: 900;
-  padding-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: 3rem;
 }
 .effring__cap {
   position: absolute;
-  inset: auto 0 2.4rem;
+  inset: auto 0 2.2rem;
   text-align: center;
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  color: var(--ink-dim);
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-  margin: 0;
-}
-.stats__item {
-  background: var(--bg-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 0.6rem 0.6rem 0.65rem;
-}
-.stats__item {
-  animation: statIn 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-.stats__item:nth-child(1) { animation-delay: 0.15s; }
-.stats__item:nth-child(2) { animation-delay: 0.22s; }
-.stats__item:nth-child(3) { animation-delay: 0.29s; }
-.stats__item:nth-child(4) { animation-delay: 0.36s; }
-.stats__item:nth-child(5) { animation-delay: 0.43s; }
-.stats__item:nth-child(6) { animation-delay: 0.5s; }
-.stats__item:nth-child(7) { animation-delay: 0.57s; }
-.stats__item:nth-child(8) { animation-delay: 0.64s; }
-@keyframes statIn {
-  0% { opacity: 0; transform: translateY(0.6rem) scale(0.94); }
-  100% { opacity: 1; transform: none; }
-}
-.stats__item dd { margin: 0.2rem 0 0; font-size: 1.15rem; font-weight: 700; }
-.stats__sub { margin-left: 0.3rem; font-size: 0.6875rem; font-weight: 500; color: var(--ink-faint); }
 
 .result__pb {
   margin-top: 0.9rem;
@@ -140,7 +97,8 @@
   border-radius: var(--r-sm);
   background: rgba(95, 209, 160, 0.12);
   color: var(--good);
-  font-size: 0.82rem;
+  font-size: var(--fs-md);
+  font-weight: 600;
   text-align: center;
   animation: pbStamp 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) 1.2s both;
 }

@@ -5,6 +5,7 @@ import { type Profile, recordFor } from '../state/progress';
 import { GRADE_COLOR } from '../render/palette';
 import { assessmentOf } from '../content/routeGrades';
 import { type ClimbMode, ModeTabs } from './ModeTabs';
+import { RouteMap } from './RouteMap';
 import './modes.css';
 
 /**
@@ -22,7 +23,7 @@ export function HighballList({
       <header className="modeboard__head">
         <div>
           <div className="label">Highball</div>
-          <div className="modeboard__title" style={{ color: '#f2a13c' }}>{sent}/{list.length}</div>
+          <div className="modeboard__title" style={{ color: 'var(--highball)' }}>{sent}/{list.length}</div>
         </div>
         <div className="label" style={{ textAlign: 'right' }}>
           {profile.heavyLandings} heavy landing{profile.heavyLandings === 1 ? '' : 's'}
@@ -48,6 +49,8 @@ function HighballCard({ h, profile, onClimb }: { h: Highball; profile: Profile; 
   const best = rec.sent ? 1 : Math.min(1, rec.bestMove / Math.max(1, h.par));
   return (
     <button className={`hbcard${rec.sent ? ' is-sent' : ''}`} onClick={onClimb}>
+      <span className="mapthumb" aria-hidden="true"><RouteMap route={h} /></span>
+      <div className="hbcard__body">
       <div className="hbcard__top">
         <span className="chip" style={{ background: GRADE_COLOR[h.grade] }}>{h.grade}</span>
         <span className="hbcard__name">{h.name}</span>
@@ -61,6 +64,7 @@ function HighballCard({ h, profile, onClimb }: { h: Highball; profile: Profile; 
         {rec.attempts === 0 ? 'untouched' : rec.sent ? `sent · ${rec.attempts} go${rec.attempts > 1 ? 'es' : ''}` : `${rec.attempts} go${rec.attempts > 1 ? 'es' : ''}, best ${rec.bestMove} move${rec.bestMove === 1 ? '' : 's'}`}
       </div>
       <div className="hbcard__bar"><i style={{ width: `${best * 100}%` }} /></div>
+      </div>
     </button>
   );
 }

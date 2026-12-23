@@ -2,15 +2,28 @@
  * Base tokens.
  *
  * Art direction: a climbing gym after hours. Deep blue-black chrome around a
- * warm, lit plywood wall — the 3D scene is the only place colour is allowed
- * to shout, and the accent is the current route's tape colour. Every mode
- * has its own colour (practice cyan, highball amber, tread violet, dyno
- * orange) and uses it the same way everywhere: a chip, a border, a glow.
+ * warm, lit plywood wall. The accent is the current route's tape colour, and
+ * every mode has its own (practice cyan, highball amber, tread violet, dyno
+ * orange). Colour arrives as something that is in the gym: a strip of tape
+ * for a grade, a moulded hold for a button. Edges are solid; nothing glows.
  *
  * Text on chrome uses three inks, all at least 4.5:1 on the darkest panel;
- * anything drawn over the wall sits on a glass panel (--glass) so it is
+ * anything drawn over the wall sits on a dark panel (--glass) so it is
  * readable whatever is behind it.
  */
+
+/* Self-hosted, both under the OFL (the licences sit beside them). */
+@font-face {
+  font-family: 'Bagel Fat One';
+  src: url('./fonts/bagel-fat-one.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rubik';
+  src: url('./fonts/rubik.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
 
 :root {
   --bg: #10121a;
@@ -33,6 +46,11 @@
   --tread: #a596ff;
   --dyno: #ff8f3c;
   --daily: #6ee0a8;
+  /* The red the name of the game is cast in. */
+  --resin: #f2543a;
+  /* The painted wall, and the ink used on it. */
+  --wall: #e2d9c8;
+  --wall-ink: #23201b;
   --r-sm: 0.5rem;
   --r-md: 0.75rem;
   --r-lg: 1.1rem;
@@ -44,8 +62,8 @@
   --fs-lg: 1.125rem;
   --fs-xl: 1.5rem;
   --fs-2xl: 2.25rem;
-  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: ui-rounded, 'SF Pro Rounded', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Rubik', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bagel Fat One', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
@@ -65,6 +83,8 @@ body {
   color: var(--ink);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
+  /* The display face has one weight. Never fake another. */
+  font-synthesis: none;
   overscroll-behavior: none;
   /* The whole game is drag-driven; the page itself must never move. */
   touch-action: none;
@@ -95,28 +115,43 @@ button:focus-visible, summary:focus-visible {
   font-weight: 700;
   cursor: pointer;
   min-height: 3rem;
-  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  /* Moulded: a thick lower edge that goes in when it is pressed. */
+  --lip: #0d0f16;
+  box-shadow: inset 0 -0.25rem 0 var(--lip);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.08s ease, padding 0.08s ease;
 }
-.btn:active { transform: scale(0.975); }
+.btn:active:not(:disabled) { box-shadow: inset 0 -0.06rem 0 var(--lip); padding-top: 1rem; padding-bottom: 0.7rem; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 .btn--primary {
   background: var(--accent);
   border-color: transparent;
-  color: #0e1117;
-  box-shadow: 0 0.5rem 1.4rem -0.5rem color-mix(in srgb, var(--accent) 70%, transparent);
+  color: #14100d;
+  --lip: color-mix(in srgb, var(--accent) 62%, #140a12);
 }
 .btn--ghost {
   background: transparent;
-  border-color: var(--line-strong);
+  --lip: var(--line);
   color: var(--ink-dim);
 }
 
 .label {
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
-  font-size: var(--fs-xs);
-  font-weight: 800;
+  font-size: var(--fs-sm);
+  font-weight: 500;
   color: var(--ink-faint);
+}
+
+/* A grade is a strip of tape, torn off by hand at both ends. */
+.chip,
+.climb__grade {
+  flex: none;
+  display: inline-block;
+  padding: 0.16rem 0.6rem 0.14rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #14100d;
+  clip-path: polygon(0 8%, 5% 0, 100% 4%, 96% 24%, 100% 42%, 95% 63%, 99% 82%, 95% 100%, 2% 96%, 5% 74%, 0 56%, 4% 33%);
 }
 
 kbd {
@@ -136,3 +171,23 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* A competition scorecard: paper, ruled, filled in. */
+.scorecard {
+  margin: 0;
+  padding: 0.35rem 1.1rem 0.5rem;
+  border-radius: 0.35rem;
+  background: #f1e9da;
+  color: var(--wall-ink);
+}
+.scorecard > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0 0.42rem;
+}
+.scorecard > div + div { border-top: 1px solid rgba(35, 32, 27, 0.2); }
+.scorecard dt { font-size: var(--fs-md); color: rgba(35, 32, 27, 0.78); }
+.scorecard dd { margin: 0; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.1; text-align: right; }
+.scorecard small { margin-left: 0.4rem; font-family: var(--font); font-size: var(--fs-xs); color: rgba(35, 32, 27, 0.72); }

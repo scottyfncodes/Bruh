@@ -96,28 +96,39 @@ export function placeOn(
 
 /**
  * A strip of the wall's surface, as geometry: x from x0 to x1, y from y0 to
- * y1, sitting z out. Used for the panels and the seams that run up them.
+ * y1, sitting z out. Used for the panels and the trim that runs up them.
+ * Either edge can move with height, which cuts a diagonal; z can change
+ * across the wall, which turns a panel away. `cols` is how finely it is cut
+ * across, for whatever is baked into its corners.
  */
 export function surfaceStrip(
-  warp: WallWarp, x0: number, x1: number, y0: number, y1: number, z = 0, dy = 0.05,
+  warp: WallWarp, x0: number | ((y: number) => number), x1: number | ((y: number) => number),
+  y0: number, y1: number, z: number | ((x: number) => number) = 0, dy = 0.05, cols = 1,
 ): THREE.BufferGeometry {
   const rows = Math.max(1, Math.ceil((y1 - y0) / dy));
+  const at = (e: number | ((y: number) => number), y: number) => (typeof e === 'number' ? e : e(y));
   const pos: number[] = [];
   const uv: number[] = [];
   const idx: number[] = [];
   const v = new THREE.Vector3();
   for (let r = 0; r <= rows; r++) {
     const y = y0 + ((y1 - y0) * r) / rows;
-    for (const x of [x0, x1]) {
-      warp.point(x, y, z, v);
+    const a = at(x0, y);
+    const b = at(x1, y);
+    for (let c = 0; c <= cols; c++) {
+      const x = a + ((b - a) * c) / cols;
+      warp.point(x, y, typeof z === 'number' ? z : z(x), v);
       pos.push(v.x, v.y, v.z);
       // UVs in wall metres, so a texture tiles at real scale however the wall bends.
       uv.push(x, y);
     }
   }
   for (let r = 0; r < rows; r++) {
-    const a = r * 2;
-    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    for (let c = 0; c < cols; c++) {
+      const a = r * (cols + 1) + c;
+      const b = a + cols + 1;
+      idx.push(a, a + 1, b, a + 1, b + 1, b);
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

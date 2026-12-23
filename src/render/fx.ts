@@ -31,7 +31,41 @@ const DRAG: Record<Kind, number> = {
   puff: 3.2, spark: 1.2, confetti: 2.6, dust: 3.8, ring: 0,
 };
 
-const CONFETTI = ['#6ef2b4', '#f2c249', '#ff8f3c', '#00e5ff', '#ff5fa2', '#ffffff', '#b28cff'];
+/** Resin red, his jacket, tape yellow and chalk: the game's own colours, torn up. */
+const CONFETTI = ['#f2543a', '#19b3a3', '#f2c249', '#f4ead6', '#ffffff', '#57b6e8'];
+
+/**
+ * A puff of chalk: a handful of soft lumps, drawn once per colour and stamped.
+ * A flat circle reads as a bubble, and a gradient per particle costs a phone
+ * more than the wall does.
+ */
+const PUFF_PX = 96;
+const puffs = new Map<string, HTMLCanvasElement>();
+function puffSprite(color: string): HTMLCanvasElement {
+  const have = puffs.get(color);
+  if (have) return have;
+  const c = document.createElement('canvas');
+  c.width = c.height = PUFF_PX;
+  const g = c.getContext('2d')!;
+  const mid = PUFF_PX / 2;
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4;
+    const d = i === 0 ? 0 : PUFF_PX * (0.1 + 0.018 * i);
+    const r = PUFF_PX * (0.24 - i * 0.011);
+    const x = mid + Math.cos(a) * d;
+    const y = mid + Math.sin(a) * d;
+    const lump = g.createRadialGradient(x, y, 0, x, y, r);
+    lump.addColorStop(0, 'rgba(0,0,0,0.5)');
+    lump.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = lump;
+    g.fillRect(0, 0, PUFF_PX, PUFF_PX);
+  }
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color;
+  g.fillRect(0, 0, PUFF_PX, PUFF_PX);
+  puffs.set(color, c);
+  return c;
+}
 
 export class Fx {
   private parts: Particle[] = [];
@@ -49,7 +83,7 @@ export class Fx {
         kind: 'puff', x: at.x, y: at.y, z: HOLD_Z + 0.04,
         vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.8 + 0.1,
         age: 0, life: 0.55 + Math.random() * 0.5,
-        size: 0.03 + Math.random() * 0.035, color, spin: 0, rot: 0,
+        size: 0.03 + Math.random() * 0.035, color, spin: 0, rot: a,
       });
     }
   }
@@ -80,7 +114,7 @@ export class Fx {
         kind: 'dust', x: at.x + side * Math.random() * 0.2, y: 0.12 + Math.random() * 0.1, z: 0.35,
         vx: side * (0.8 + Math.random() * 2.2), vy: 0.3 + Math.random() * 1.1,
         age: 0, life: 0.7 + Math.random() * 0.6,
-        size: 0.05 + Math.random() * 0.07, color: 'rgba(235,228,214,0.75)', spin: 0, rot: 0,
+        size: 0.05 + Math.random() * 0.07, color: 'rgba(235,228,214,0.75)', spin: 0, rot: i,
       });
     }
   }
@@ -207,12 +241,14 @@ export class Fx {
       switch (p.kind) {
         case 'puff':
         case 'dust': {
-          const r = (p.size * (1 + k * 1.6)) / mpp;
-          ctx.globalAlpha = (1 - k) * (p.kind === 'puff' ? 0.55 : 0.6);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
-          ctx.fill();
+          // Bursts out, then hangs, thinning.
+          const r = (p.size * (1.3 + easeOut(k) * 2.6)) / mpp;
+          ctx.globalAlpha = (1 - k) ** 1.4 * 0.8;
+          ctx.save();
+          ctx.translate(at.x, at.y);
+          ctx.rotate(p.rot);
+          ctx.drawImage(puffSprite(p.color), -r, -r, r * 2, r * 2);
+          ctx.restore();
           break;
         }
         case 'spark': {
@@ -254,4 +290,4 @@ export class Fx {
   }
 }
 
-const easeOut = (t: number): number => 1 - (1 - t) ** 3;
+export const easeOut = (t: number): number => 1 - (1 - t) ** 3;
