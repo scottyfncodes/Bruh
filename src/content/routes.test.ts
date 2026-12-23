@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_SOURCES, ROUTES } from './routes';
 import { profileOf, steepestBetween } from '../game/profile';
-import { GRADES } from '../game/types';
+import { GRADES, gradeIndex } from '../game/types';
 import { SETTERS } from './setters';
+import { assessmentOf } from './routeGrades';
 import { initialState } from '../game/move';
 import { WALL } from './wall';
 
@@ -52,6 +53,12 @@ describe('route data', () => {
 
   it('has routes at every grade from V0 to V17', () => {
     for (const g of GRADES) expect(ROUTES.some((r) => r.grade === g)).toBe(true);
+  });
+
+  it('has V0s and V1s that climb like it, whatever the setter says', () => {
+    for (const r of ROUTES.filter((x) => gradeIndex(x.grade) <= 1)) {
+      expect(gradeIndex(assessmentOf(r.id)!.grade), r.id).toBeLessThanOrEqual(2);
+    }
   });
 
   // The board was once twenty ladders: two columns of holds, straight up.

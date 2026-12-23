@@ -664,173 +664,183 @@ const DATA: Record<string, CommunityBeta[]> = {
   "just-reach": [
     {
       "name": "Most climbers",
-      "share": 0.68,
+      "share": 0.54,
       "beta": [
-        {
-          "limb": "RH",
-          "holdId": 1
-        },
         {
           "limb": "RF",
           "holdId": 5
         },
         {
           "limb": "RH",
-          "holdId": 6
+          "holdId": 12
         },
         {
           "limb": "LH",
-          "holdId": 6
-        },
-        {
-          "limb": "RH",
-          "holdId": 8
-        },
-        {
-          "limb": "LH",
-          "holdId": 8
-        },
-        {
-          "limb": "RF",
-          "holdId": 7
-        },
-        {
-          "limb": "RF",
-          "holdId": 6
-        },
-        {
-          "limb": "LF",
-          "holdId": 7
-        },
-        {
-          "limb": "LF",
           "holdId": 11
         },
         {
-          "limb": "LH",
-          "holdId": 12
+          "limb": "RH",
+          "holdId": 16
         },
         {
           "limb": "LF",
-          "holdId": 8
+          "holdId": 7
+        },
+        {
+          "limb": "LH",
+          "holdId": 16
+        },
+        {
+          "limb": "RF",
+          "holdId": 10
         },
         {
           "limb": "RH",
+          "holdId": 20
+        },
+        {
+          "limb": "RF",
+          "holdId": 16
+        },
+        {
+          "limb": "LH",
+          "holdId": 20
+        },
+        {
+          "limb": "LF",
           "holdId": 12
         },
         {
-          "limb": "LH",
-          "holdId": 14
-        },
-        {
-          "limb": "LH",
-          "holdId": 16
-        },
-        {
           "limb": "RH",
-          "holdId": 14
+          "holdId": 22
+        },
+        {
+          "limb": "RF",
+          "holdId": 19
         },
         {
           "limb": "LH",
-          "holdId": 18
-        },
-        {
-          "limb": "RH",
-          "holdId": 16
-        },
-        {
-          "limb": "RH",
-          "holdId": 18
+          "holdId": 22
         }
       ]
     },
     {
       "name": "The tall beta",
-      "share": 0.32,
+      "share": 0.29,
       "beta": [
         {
-          "limb": "RH",
-          "holdId": 1
+          "limb": "RF",
+          "holdId": 5
         },
+        {
+          "limb": "LH",
+          "holdId": 11
+        },
+        {
+          "limb": "RH",
+          "holdId": 12
+        },
+        {
+          "limb": "RH",
+          "holdId": 16
+        },
+        {
+          "limb": "LF",
+          "holdId": 7
+        },
+        {
+          "limb": "LH",
+          "holdId": 16
+        },
+        {
+          "limb": "RF",
+          "holdId": 10
+        },
+        {
+          "limb": "RH",
+          "holdId": 20
+        },
+        {
+          "limb": "LF",
+          "holdId": 14
+        },
+        {
+          "limb": "LH",
+          "holdId": 20
+        },
+        {
+          "limb": "RF",
+          "holdId": 11
+        },
+        {
+          "limb": "LH",
+          "holdId": 22
+        },
+        {
+          "limb": "LF",
+          "holdId": 15
+        },
+        {
+          "limb": "RH",
+          "holdId": 22
+        }
+      ]
+    },
+    {
+      "name": "The short beta",
+      "share": 0.17,
+      "beta": [
         {
           "limb": "RF",
           "holdId": 5
         },
         {
           "limb": "RH",
-          "holdId": 6
-        },
-        {
-          "limb": "LH",
-          "holdId": 6
-        },
-        {
-          "limb": "RH",
-          "holdId": 8
-        },
-        {
-          "limb": "LH",
-          "holdId": 8
-        },
-        {
-          "limb": "LF",
-          "holdId": 7
-        },
-        {
-          "limb": "LF",
-          "holdId": 9
-        },
-        {
-          "limb": "RF",
-          "holdId": 7
-        },
-        {
-          "limb": "LF",
-          "holdId": 13
-        },
-        {
-          "limb": "LH",
           "holdId": 12
         },
         {
-          "limb": "RH",
-          "holdId": 12
-        },
-        {
-          "limb": "RH",
-          "holdId": 14
-        },
-        {
-          "limb": "RF",
-          "holdId": 6
-        },
-        {
-          "limb": "LF",
-          "holdId": 12
+          "limb": "LH",
+          "holdId": 11
         },
         {
           "limb": "RH",
           "holdId": 16
         },
         {
+          "limb": "LF",
+          "holdId": 7
+        },
+        {
           "limb": "LH",
-          "holdId": 14
-        },
-        {
-          "limb": "RF",
-          "holdId": 17
-        },
-        {
-          "limb": "RF",
           "holdId": 16
         },
         {
+          "limb": "LF",
+          "holdId": 12
+        },
+        {
+          "limb": "RF",
+          "holdId": 7
+        },
+        {
           "limb": "RH",
-          "holdId": 18
+          "holdId": 20
         },
         {
           "limb": "LH",
-          "holdId": 18
+          "holdId": 20
+        },
+        {
+          "limb": "RF",
+          "holdId": 11
+        },
+        {
+          "limb": "RH",
+          "holdId": 22
+        },
+        {
+          "limb": "LH",
+          "holdId": 22
         }
       ]
     }
