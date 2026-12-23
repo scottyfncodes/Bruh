@@ -43,37 +43,29 @@ describe('difficulty changes the shape, not just the pitch', () => {
     expect(ext[4]).toBeGreaterThan(ext[2]);
   });
 
-  it('easy is readable: mostly up, never a perfectly straight ladder', () => {
+  it('easy is readable, and never a straight ladder', () => {
     for (const b of POP.easy) {
       const m = shapeOf(b.path);
-      expect(m.lateralTravel).toBeGreaterThanOrEqual(0.2);
-      expect(m.lateralExtent).toBeLessThanOrEqual(0.95);
-      expect(m.downSteps).toBe(0);
-      expect(b.plan.sections.some((a) => a === 'traverse' || a === 'roof' || a === 'overhang')).toBe(false);
+      expect(m.lateralTravel).toBeGreaterThanOrEqual(0.5);
+      expect(m.lateralExtent).toBeLessThanOrEqual(1.6);
+      expect(b.plan.sections).not.toContain('roof');
       expect(b.plan.cruxes).toHaveLength(0);
     }
   });
 
-  it('traverses start at moderate and are a fixture from very hard up', () => {
+  it('traverses turn up everywhere and are a fixture from very hard up', () => {
     const has = (d: Difficulty) => share(POP[d], (b) => b.plan.sections.includes('traverse'));
-    expect(has('easy')).toBe(0);
-    expect(has('moderate')).toBeGreaterThan(0.15);
-    expect(has('hard')).toBeGreaterThan(0.4);
-    expect(has('veryHard')).toBe(1);
-    expect(has('brutal')).toBe(1);
-    expect(has('elite')).toBe(1);
-    expect(has('mythic')).toBe(1);
+    for (const d of ['easy', 'moderate', 'hard'] as const) expect(has(d), d).toBeGreaterThan(0.35);
+    for (const d of ['veryHard', 'brutal', 'elite', 'mythic'] as const) expect(has(d), d).toBe(1);
   });
 
-  it('roofs and steep sections only appear from hard up, and always from very hard', () => {
-    const steep = (d: Difficulty) => share(POP[d], (b) => b.plan.sections.some((a) => a === 'roof' || a === 'overhang'));
-    expect(steep('easy')).toBe(0);
-    expect(steep('moderate')).toBe(0);
-    expect(steep('hard')).toBeGreaterThan(0.2);
-    expect(steep('veryHard')).toBe(1);
-    expect(steep('brutal')).toBe(1);
-    expect(steep('elite')).toBe(1);
-    expect(steep('mythic')).toBe(1);
+  it('every difficulty goes steep, roofs start at moderate, and from very hard it always does', () => {
+    const has = (d: Difficulty, kinds: string[]) => share(POP[d], (b) => b.plan.sections.some((a) => kinds.includes(a)));
+    expect(has('easy', ['overhang'])).toBeGreaterThan(0.25);
+    expect(has('moderate', ['roof', 'overhang'])).toBeGreaterThan(0.5);
+    expect(has('moderate', ['roof'])).toBeGreaterThan(0.15);
+    expect(has('hard', ['roof', 'overhang'])).toBeGreaterThan(0.2);
+    for (const d of ['veryHard', 'brutal', 'elite', 'mythic'] as const) expect(has(d, ['roof', 'overhang']), d).toBe(1);
   });
 
   it('harder routes are longer, and go further up the wall', () => {
@@ -90,7 +82,7 @@ describe('difficulty changes the shape, not just the pitch', () => {
 
   it('harder tiers combine more ideas', () => {
     const kinds = (d: Difficulty) => mean(POP[d].map((b) => new Set(b.plan.sections).size));
-    expect(kinds('easy')).toBeLessThan(2);
+    expect(kinds('easy')).toBeLessThanOrEqual(2);
     expect(kinds('hard')).toBeGreaterThan(kinds('moderate'));
     expect(kinds('brutal')).toBeGreaterThan(kinds('veryHard'));
     expect(kinds('brutal')).toBeGreaterThanOrEqual(3.5);
@@ -121,7 +113,7 @@ describe('difficulty changes the shape, not just the pitch', () => {
     // Hand-set V8-V10s sit at 30-34 degrees; generated brutal routes stay below that.
     expect(pitch('brutal')).toBeLessThan(30);
     const lat = (d: Difficulty) => mean(POP[d].map((b) => shapeOf(b.path).lateralTravel));
-    expect(lat('brutal') / Math.max(0.01, lat('easy'))).toBeGreaterThan(5);
+    expect(lat('brutal') / lat('easy')).toBeGreaterThan(2.5);
   });
 });
 

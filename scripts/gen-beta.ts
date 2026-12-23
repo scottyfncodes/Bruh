@@ -7,12 +7,14 @@
  * rather than in the browser means the send screen can show a rival beta
  * instantly instead of thinking about it for a second and a half.
  *
- *   npm run gen:beta
+ *   npm run gen:beta                 # every route, several minutes
+ *   npm run gen:beta -- warmup cave  # just these; the rest are kept
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ROUTES } from '../src/content/routes';
+import { BOARD_SOURCES, ROUTES } from '../src/content/routes';
 import { solveRoute } from '../src/game/autoplay';
+import { communityBetasFor } from '../src/content/communityBeta';
 import { betaDistance, type Beta } from '../src/game/attempt';
 
 const CLIMBER_NAMES = [
@@ -27,7 +29,7 @@ function distinctBetas(routeId: string): Entry[] {
   const found: Beta[] = [];
 
   for (const style of [0, 1337, 24601, 90210, 5150, 8675309]) {
-    const sol = solveRoute(route, { beam: 26, depth: 46, style });
+    const sol = solveRoute(route, { beam: 26, depth: 46, style, follow: !BOARD_SOURCES.has(route.id) });
     if (!sol.sent) continue;
     const beta: Beta = sol.moves.map((m) => ({ limb: m.limb, holdId: m.holdId }));
     // Only keep a sequence if it is meaningfully unlike the ones already kept.
@@ -47,7 +49,12 @@ function distinctBetas(routeId: string): Entry[] {
 }
 
 const out: Record<string, Entry[]> = {};
+const only = process.argv.slice(2);
 for (const route of ROUTES) {
+  if (only.length && !only.some((w) => route.id.includes(w))) {
+    out[route.id] = communityBetasFor(route.id);
+    continue;
+  }
   out[route.id] = distinctBetas(route.id);
   const n = out[route.id].length;
   console.log(`${route.id.padEnd(22)} ${n} beta${n === 1 ? '' : 's'}`);

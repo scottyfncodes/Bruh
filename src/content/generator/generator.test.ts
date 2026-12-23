@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DIFFICULTIES, generateRoute, generatedRouteById } from './index';
+import { DIFFICULTIES, generateRoute, generatedRouteById, parseGeneratedId } from './index';
 import { applySend, freshProfile } from '../../state/progress';
 import { gradeIndex } from '../../game/types';
+import { hashString } from '../../game/rng';
 import { endToEnd } from './endToEnd';
 
 /**
@@ -36,5 +37,22 @@ describe('generated routes and progression', () => {
     expect(profile.records[route.id].sent).toBe(true);
     expect(profile.totalSends).toBe(1);
     expect(gradeIndex(route.grade)).toBeGreaterThanOrEqual(gradeIndex('V7'));
+  });
+});
+
+describe('routes saved before the second edition', () => {
+  // Hold for hold what these ids rebuilt to when they were handed out.
+  it.each([
+    ['gen-easy-rs-0-14-g1', 2419120073],
+    ['gen-moderate-rs-0-20-g3', 2304588305],
+  ])('%s is still the same route', (id, print) => {
+    const r = generatedRouteById(id)!;
+    expect(hashString(JSON.stringify([r.holds, r.profile ?? null, r.overhang ?? 0, r.name]))).toBe(print);
+  });
+
+  it('new ids are marked, and rebuild from the new tiers', () => {
+    const { route } = generateRoute('easy', 11);
+    expect(route.id).toMatch(/-e2$/);
+    expect(parseGeneratedId(route.id)?.firstEdition).toBe(false);
   });
 });

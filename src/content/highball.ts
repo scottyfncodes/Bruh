@@ -1,6 +1,6 @@
 import type { Route } from '../game/types';
 import { buildRoute } from './generator/build';
-import { TIERS, type TierParams } from './generator/difficulty';
+import { FIRST_EDITION, TIERS, type TierParams } from './generator/difficulty';
 import { TOWER } from './wall';
 
 /**
@@ -44,7 +44,8 @@ export type Highball = Route & {
 
 /** Shorthand: a tier from a board tier, with the overrides a highball needs. */
 function tall(base: keyof typeof TIERS, o: Partial<TierParams>): TierParams {
-  return { ...TIERS[base], ...o };
+  // These are frozen to their seeds, so they keep the numbers they were set from.
+  return { ...(FIRST_EDITION[base] ?? TIERS[base]), ...o };
 }
 
 /** The rules each highball was set from. */
