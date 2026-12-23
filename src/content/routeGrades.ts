@@ -25,204 +25,393 @@ export type Assessment = {
 
 const DATA: Record<string, Assessment> = {
   "warmup": {
-    "grade": "V1",
-    "score": 1.28,
+    "grade": "V2",
+    "score": 1.74,
     "crux": {
-      "move": 9,
-      "holdId": 16,
+      "move": 5,
+      "holdId": 10,
       "difficulty": 0.16
     },
-    "sustained": 0.13,
-    "rests": 15,
-    "solutions": 3,
-    "moves": 15,
+    "sustained": 0.08,
+    "rests": 14,
+    "solutions": 2,
+    "moves": 14,
     "styles": [
       "vertical",
       "dynamic"
     ],
     "techniques": [
-      "highStep",
       "heelHook",
+      "highStep",
       "match"
     ]
   },
   "trust-feet": {
     "grade": "V2",
-    "score": 1.8,
+    "score": 2.02,
     "crux": {
-      "move": 5,
-      "holdId": 11,
-      "difficulty": 0.24
-    },
-    "sustained": 0.12,
-    "rests": 15,
-    "solutions": 3,
-    "moves": 15,
-    "styles": [
-      "vertical",
-      "compression",
-      "dynamic",
-      "technical"
-    ],
-    "techniques": [
-      "pinch",
-      "compression",
-      "highStep",
-      "heelHook",
-      "match"
-    ]
-  },
-  "just-reach": {
-    "grade": "V2",
-    "score": 1.92,
-    "crux": {
-      "move": 1,
-      "holdId": 8,
-      "difficulty": 0.2
-    },
-    "sustained": 0.11,
-    "rests": 13,
-    "solutions": 3,
-    "moves": 14,
-    "styles": [
-      "vertical",
-      "dynamic"
-    ],
-    "techniques": [
-      "highStep",
-      "match"
-    ]
-  },
-  "accountant": {
-    "grade": "V2",
-    "score": 1.85,
-    "crux": {
-      "move": 6,
-      "holdId": 5,
-      "difficulty": 0.21
+      "move": 11,
+      "holdId": 12,
+      "difficulty": 0.19
     },
     "sustained": 0.15,
     "rests": 13,
     "solutions": 3,
-    "moves": 13,
+    "moves": 19,
     "styles": [
       "vertical",
-      "crimpy"
+      "compression",
+      "technical",
+      "endurance"
     ],
     "techniques": [
+      "pinch",
       "highStep",
       "heelHook",
       "match"
     ]
   },
-  "corporate-ladder": {
-    "grade": "V1",
-    "score": 1.48,
+  "side-quest": {
+    "grade": "V2",
+    "score": 2.26,
     "crux": {
-      "move": 6,
+      "move": 9,
       "holdId": 12,
+      "difficulty": 0.16
+    },
+    "sustained": 0.1,
+    "rests": 22,
+    "solutions": 3,
+    "moves": 25,
+    "styles": [
+      "vertical",
+      "dynamic",
+      "endurance"
+    ],
+    "techniques": [
+      "match",
+      "highStep",
+      "heelHook"
+    ]
+  },
+  "just-reach": {
+    "grade": "V4",
+    "score": 3.55,
+    "crux": {
+      "move": 17,
+      "holdId": 18,
+      "difficulty": 0.16
+    },
+    "sustained": 0.08,
+    "rests": 19,
+    "solutions": 2,
+    "moves": 19,
+    "styles": [
+      "vertical",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "match",
+      "highStep",
+      "heelHook",
+      "mantle"
+    ]
+  },
+  "accountant": {
+    "grade": "V2",
+    "score": 2.4,
+    "crux": {
+      "move": 17,
+      "holdId": 20,
+      "difficulty": 0.19
+    },
+    "sustained": 0.12,
+    "rests": 21,
+    "solutions": 3,
+    "moves": 21,
+    "styles": [
+      "vertical",
+      "crimpy",
+      "endurance"
+    ],
+    "techniques": [
+      "match",
+      "heelHook",
+      "highStep"
+    ]
+  },
+  "mezzanine": {
+    "grade": "V2",
+    "score": 1.99,
+    "crux": {
+      "move": 7,
+      "holdId": 14,
       "difficulty": 0.23
     },
     "sustained": 0.13,
-    "rests": 15,
-    "solutions": 3,
-    "moves": 15,
+    "rests": 9,
+    "solutions": 2,
+    "moves": 14,
     "styles": [
-      "vertical",
-      "compression",
+      "overhang",
       "dynamic",
       "technical"
     ],
     "techniques": [
+      "heelHook",
+      "mantle",
+      "match",
+      "toeHook"
+    ]
+  },
+  "corporate-ladder": {
+    "grade": "V4",
+    "score": 3.66,
+    "crux": {
+      "move": 14,
+      "holdId": 12,
+      "difficulty": 0.49
+    },
+    "sustained": 0.25,
+    "rests": 13,
+    "solutions": 2,
+    "moves": 18,
+    "styles": [
+      "overhang",
+      "dynamic",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "dropKnee",
+      "match",
+      "heelHook",
       "highStep",
       "pinch",
-      "heelHook",
-      "compression",
-      "match"
+      "mantle"
     ]
   },
   "one-weird-foot": {
-    "grade": "V2",
-    "score": 1.97,
-    "crux": {
-      "move": 5,
-      "holdId": 12,
-      "difficulty": 0.19
-    },
-    "sustained": 0.12,
-    "rests": 15,
-    "solutions": 3,
-    "moves": 15,
-    "styles": [
-      "vertical",
-      "dynamic"
-    ],
-    "techniques": [
-      "match",
-      "highStep"
-    ]
-  },
-  "lower-back-pain": {
     "grade": "V3",
-    "score": 2.83,
+    "score": 3.07,
     "crux": {
-      "move": 1,
-      "holdId": 8,
-      "difficulty": 0.21
+      "move": 7,
+      "holdId": 1,
+      "difficulty": 0.26
     },
-    "sustained": 0.12,
-    "rests": 11,
+    "sustained": 0.16,
+    "rests": 23,
     "solutions": 3,
-    "moves": 16,
+    "moves": 26,
     "styles": [
       "overhang",
+      "dynamic",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "dropKnee",
+      "heelHook",
+      "sidepull",
+      "highStep",
+      "match"
+    ]
+  },
+  "low-clearance": {
+    "grade": "V4",
+    "score": 3.82,
+    "crux": {
+      "move": 11,
+      "holdId": 16,
+      "difficulty": 0.2
+    },
+    "sustained": 0.15,
+    "rests": 11,
+    "solutions": 1,
+    "moves": 17,
+    "styles": [
+      "roof",
       "technical"
     ],
     "techniques": [
-      "sidepull",
+      "match",
+      "highStep",
+      "dropKnee",
+      "toeHook"
+    ]
+  },
+  "lower-back-pain": {
+    "grade": "V2",
+    "score": 2,
+    "crux": {
+      "move": 11,
+      "holdId": 12,
+      "difficulty": 0.26
+    },
+    "sustained": 0.17,
+    "rests": 11,
+    "solutions": 3,
+    "moves": 15,
+    "styles": [
+      "roof",
+      "dynamic",
+      "technical"
+    ],
+    "techniques": [
       "dropKnee",
       "heelHook",
-      "highStep",
+      "mantle",
+      "undercling",
+      "toeHook",
       "match"
     ]
   },
   "definitely-not-beta": {
-    "grade": "V2",
-    "score": 2.03,
+    "grade": "V4",
+    "score": 4.3,
+    "crux": {
+      "move": 10,
+      "holdId": 13,
+      "difficulty": 0.32
+    },
+    "sustained": 0.23,
+    "rests": 8,
+    "solutions": 2,
+    "moves": 17,
+    "styles": [
+      "overhang",
+      "slopey",
+      "technical"
+    ],
+    "techniques": [
+      "dropKnee",
+      "match",
+      "heelHook",
+      "highStep"
+    ]
+  },
+  "long-haul": {
+    "grade": "V5",
+    "score": 4.88,
+    "crux": {
+      "move": 23,
+      "holdId": 24,
+      "difficulty": 0.21
+    },
+    "sustained": 0.15,
+    "rests": 34,
+    "solutions": 3,
+    "moves": 39,
+    "styles": [
+      "overhang",
+      "dynamic",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "match",
+      "highStep",
+      "dropKnee",
+      "heelHook"
+    ]
+  },
+  "full-send": {
+    "grade": "V4",
+    "score": 4.1,
     "crux": {
       "move": 6,
-      "holdId": 12,
+      "holdId": 8,
       "difficulty": 0.28
     },
-    "sustained": 0.16,
-    "rests": 11,
-    "solutions": 3,
-    "moves": 13,
+    "sustained": 0.18,
+    "rests": 8,
+    "solutions": 2,
+    "moves": 18,
     "styles": [
-      "vertical",
-      "slopey",
-      "dynamic"
+      "roof",
+      "dynamic",
+      "technical",
+      "endurance"
     ],
     "techniques": [
       "dropKnee",
       "heelHook",
+      "match",
+      "pinch",
+      "highStep",
+      "toeHook"
+    ]
+  },
+  "absolutely-not": {
+    "grade": "V6",
+    "score": 5.68,
+    "crux": {
+      "move": 18,
+      "holdId": 21,
+      "difficulty": 0.54
+    },
+    "sustained": 0.34,
+    "rests": 6,
+    "solutions": 3,
+    "moves": 21,
+    "styles": [
+      "overhang",
+      "crimpy",
+      "dynamic",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "dropKnee",
+      "highStep",
+      "sidepull",
+      "heelHook",
       "match"
     ]
   },
-  "long-haul": {
-    "grade": "V4",
-    "score": 4.12,
+  "overhead-costs": {
+    "grade": "V6",
+    "score": 5.61,
     "crux": {
-      "move": 14,
-      "holdId": 24,
+      "move": 22,
+      "holdId": 21,
       "difficulty": 0.26
     },
-    "sustained": 0.18,
-    "rests": 21,
+    "sustained": 0.19,
+    "rests": 8,
     "solutions": 3,
-    "moves": 29,
+    "moves": 22,
     "styles": [
-      "vertical",
+      "roof",
+      "dynamic",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "match",
+      "highStep",
+      "heelHook",
+      "dropKnee",
+      "toeHook"
+    ]
+  },
+  "leftovers": {
+    "grade": "V5",
+    "score": 4.91,
+    "crux": {
+      "move": 2,
+      "holdId": 8,
+      "difficulty": 0.28
+    },
+    "sustained": 0.16,
+    "rests": 6,
+    "solutions": 2,
+    "moves": 18,
+    "styles": [
+      "roof",
+      "crimpy",
+      "dynamic",
       "technical",
       "endurance"
     ],
@@ -230,98 +419,48 @@ const DATA: Record<string, Assessment> = {
       "highStep",
       "heelHook",
       "dropKnee",
-      "match"
-    ]
-  },
-  "full-send": {
-    "grade": "V3",
-    "score": 3.41,
-    "crux": {
-      "move": 10,
-      "holdId": 16,
-      "difficulty": 0.24
-    },
-    "sustained": 0.17,
-    "rests": 7,
-    "solutions": 3,
-    "moves": 16,
-    "styles": [
-      "overhang",
-      "technical"
-    ],
-    "techniques": [
-      "dropKnee",
-      "pinch",
-      "heelHook",
-      "toeHook",
-      "highStep",
-      "match"
-    ]
-  },
-  "absolutely-not": {
-    "grade": "V2",
-    "score": 2.4,
-    "crux": {
-      "move": 1,
-      "holdId": 8,
-      "difficulty": 0.27
-    },
-    "sustained": 0.14,
-    "rests": 12,
-    "solutions": 3,
-    "moves": 14,
-    "styles": [
-      "overhang",
-      "crimpy",
-      "dynamic",
-      "technical"
-    ],
-    "techniques": [
-      "dropKnee",
-      "heelHook",
-      "sidepull",
-      "match"
-    ]
-  },
-  "leftovers": {
-    "grade": "V6",
-    "score": 5.71,
-    "crux": {
-      "move": 10,
-      "holdId": 17,
-      "difficulty": 0.27
-    },
-    "sustained": 0.24,
-    "rests": 4,
-    "solutions": 3,
-    "moves": 14,
-    "styles": [
-      "roof",
-      "technical"
-    ],
-    "techniques": [
-      "dropKnee",
-      "gaston",
-      "pinch",
-      "heelHook",
-      "highStep",
-      "sidepull",
       "toeHook",
       "match"
     ]
   },
   "warmup-for-who": {
-    "grade": "V3",
-    "score": 3.48,
+    "grade": "V7",
+    "score": 6.77,
     "crux": {
-      "move": 2,
-      "holdId": 8,
-      "difficulty": 0.31
+      "move": 19,
+      "holdId": 16,
+      "difficulty": 0.45
     },
-    "sustained": 0.25,
-    "rests": 12,
+    "sustained": 0.24,
+    "rests": 7,
     "solutions": 3,
-    "moves": 18,
+    "moves": 25,
+    "styles": [
+      "overhang",
+      "dynamic",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "dropKnee",
+      "highStep",
+      "heelHook",
+      "match",
+      "pinch"
+    ]
+  },
+  "lateral-move": {
+    "grade": "V5",
+    "score": 5,
+    "crux": {
+      "move": 7,
+      "holdId": 7,
+      "difficulty": 0.52
+    },
+    "sustained": 0.26,
+    "rests": 6,
+    "solutions": 3,
+    "moves": 22,
     "styles": [
       "overhang",
       "crimpy",
@@ -330,51 +469,51 @@ const DATA: Record<string, Assessment> = {
       "endurance"
     ],
     "techniques": [
-      "heelHook",
-      "pinch",
       "dropKnee",
       "highStep",
+      "sidepull",
+      "heelHook",
       "match"
     ]
   },
   "hr-meeting": {
-    "grade": "V7",
-    "score": 6.83,
+    "grade": "V8",
+    "score": 7.5,
     "crux": {
-      "move": 12,
-      "holdId": 18,
-      "difficulty": 0.39
+      "move": 8,
+      "holdId": 14,
+      "difficulty": 0.32
     },
-    "sustained": 0.26,
-    "rests": 4,
+    "sustained": 0.22,
+    "rests": 1,
     "solutions": 3,
-    "moves": 16,
+    "moves": 17,
     "styles": [
       "roof",
       "technical"
     ],
     "techniques": [
-      "heelHook",
+      "highStep",
       "dropKnee",
       "sidepull",
-      "highStep",
+      "heelHook",
       "gaston",
       "toeHook",
       "match"
     ]
   },
   "the-cave": {
-    "grade": "V9",
-    "score": 9.1,
+    "grade": "V8",
+    "score": 8.39,
     "crux": {
-      "move": 9,
-      "holdId": 20,
-      "difficulty": 0.27
+      "move": 21,
+      "holdId": 26,
+      "difficulty": 0.25
     },
-    "sustained": 0.21,
-    "rests": 12,
+    "sustained": 0.19,
+    "rests": 19,
     "solutions": 3,
-    "moves": 27,
+    "moves": 32,
     "styles": [
       "roof",
       "dynamic",
@@ -382,84 +521,108 @@ const DATA: Record<string, Assessment> = {
       "endurance"
     ],
     "techniques": [
+      "match",
       "highStep",
+      "pinch",
       "heelHook",
       "dropKnee",
       "toeHook",
-      "sidepull",
-      "match"
+      "mantle",
+      "sidepull"
     ]
   },
   "exit-interview": {
-    "grade": "V10",
-    "score": 9.75,
+    "grade": "V7",
+    "score": 6.58,
     "crux": {
-      "move": 18,
-      "holdId": 14,
-      "difficulty": 0.72
+      "move": 6,
+      "holdId": 9,
+      "difficulty": 0.56
     },
-    "sustained": 0.48,
+    "sustained": 0.31,
     "rests": 4,
-    "solutions": 2,
-    "moves": 24,
-    "styles": [
-      "roof",
-      "dynamic",
-      "technical",
-      "endurance"
-    ],
-    "techniques": [
-      "heelHook",
-      "pinch",
-      "dropKnee",
-      "sidepull",
-      "highStep",
-      "toeHook",
-      "match"
-    ]
-  },
-  "wide-load": {
-    "grade": "V10",
-    "score": 10.47,
-    "crux": {
-      "move": 14,
-      "holdId": 22,
-      "difficulty": 0.87
-    },
-    "sustained": 0.75,
-    "rests": 0,
     "solutions": 3,
     "moves": 20,
     "styles": [
       "roof",
       "crimpy",
       "dynamic",
-      "powerful",
       "technical",
       "endurance"
     ],
     "techniques": [
-      "highStep",
-      "pinch",
       "heelHook",
+      "sidepull",
+      "highStep",
       "dropKnee",
-      "gaston",
+      "toeHook",
+      "mantle",
+      "match"
+    ]
+  },
+  "glass-ceiling": {
+    "grade": "V7",
+    "score": 7.15,
+    "crux": {
+      "move": 6,
+      "holdId": 7,
+      "difficulty": 0.32
+    },
+    "sustained": 0.21,
+    "rests": 5,
+    "solutions": 2,
+    "moves": 15,
+    "styles": [
+      "roof",
+      "dynamic",
+      "technical"
+    ],
+    "techniques": [
+      "heelHook",
+      "pinch",
+      "dropKnee",
       "toeHook",
       "match"
     ]
   },
-  "ceiling": {
+  "wide-load": {
     "grade": "V11",
-    "score": 10.97,
+    "score": 11.08,
     "crux": {
-      "move": 11,
+      "move": 20,
       "holdId": 16,
-      "difficulty": 0.49
+      "difficulty": 0.58
     },
-    "sustained": 0.33,
-    "rests": 7,
+    "sustained": 0.44,
+    "rests": 11,
     "solutions": 3,
-    "moves": 26,
+    "moves": 37,
+    "styles": [
+      "roof",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "heelHook",
+      "match",
+      "toeHook",
+      "highStep",
+      "dropKnee",
+      "pinch"
+    ]
+  },
+  "ceiling": {
+    "grade": "V10",
+    "score": 9.51,
+    "crux": {
+      "move": 9,
+      "holdId": 16,
+      "difficulty": 0.41
+    },
+    "sustained": 0.27,
+    "rests": 5,
+    "solutions": 3,
+    "moves": 28,
     "styles": [
       "roof",
       "dynamic",
@@ -467,26 +630,82 @@ const DATA: Record<string, Assessment> = {
       "endurance"
     ],
     "techniques": [
-      "heelHook",
-      "dropKnee",
+      "mantle",
       "toeHook",
       "pinch",
+      "heelHook",
       "sidepull",
+      "dropKnee",
       "match"
     ]
   },
   "read-it-again": {
-    "grade": "V11",
-    "score": 11.13,
+    "grade": "V9",
+    "score": 9.15,
     "crux": {
-      "move": 11,
-      "holdId": 18,
-      "difficulty": 0.56
+      "move": 20,
+      "holdId": 8,
+      "difficulty": 0.33
     },
-    "sustained": 0.48,
-    "rests": 1,
-    "solutions": 1,
-    "moves": 21,
+    "sustained": 0.28,
+    "rests": 3,
+    "solutions": 3,
+    "moves": 33,
+    "styles": [
+      "roof",
+      "crimpy",
+      "dynamic",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "dropKnee",
+      "highStep",
+      "heelHook",
+      "pinch",
+      "toeHook",
+      "match"
+    ]
+  },
+  "downward-trend": {
+    "grade": "V8",
+    "score": 8.32,
+    "crux": {
+      "move": 17,
+      "holdId": 18,
+      "difficulty": 0.66
+    },
+    "sustained": 0.56,
+    "rests": 4,
+    "solutions": 2,
+    "moves": 22,
+    "styles": [
+      "roof",
+      "crimpy",
+      "dynamic",
+      "technical",
+      "endurance"
+    ],
+    "techniques": [
+      "dropKnee",
+      "highStep",
+      "heelHook",
+      "toeHook",
+      "match"
+    ]
+  },
+  "grip-it": {
+    "grade": "V12",
+    "score": 11.59,
+    "crux": {
+      "move": 27,
+      "holdId": 17,
+      "difficulty": 0.33
+    },
+    "sustained": 0.26,
+    "rests": 8,
+    "solutions": 3,
+    "moves": 40,
     "styles": [
       "roof",
       "crimpy",
@@ -496,36 +715,37 @@ const DATA: Record<string, Assessment> = {
     ],
     "techniques": [
       "heelHook",
-      "sidepull",
       "dropKnee",
       "highStep",
       "toeHook",
-      "gaston",
+      "pinch",
       "match"
     ]
   },
-  "grip-it": {
+  "hanging-indent": {
     "grade": "V9",
-    "score": 8.55,
+    "score": 8.64,
     "crux": {
-      "move": 7,
-      "holdId": 6,
-      "difficulty": 0.72
+      "move": 14,
+      "holdId": 9,
+      "difficulty": 0.34
     },
-    "sustained": 0.43,
-    "rests": 1,
-    "solutions": 3,
-    "moves": 17,
+    "sustained": 0.26,
+    "rests": 8,
+    "solutions": 2,
+    "moves": 28,
     "styles": [
       "roof",
       "crimpy",
-      "technical"
+      "dynamic",
+      "technical",
+      "endurance"
     ],
     "techniques": [
+      "dropKnee",
       "highStep",
       "pinch",
       "heelHook",
-      "dropKnee",
       "toeHook",
       "match"
     ]

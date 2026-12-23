@@ -34,7 +34,7 @@ npm run dev        # http://localhost:5173
 npm test           # all logic, no DOM
 npm run typecheck
 npm run build      # -> dist/, static, deploys anywhere as-is
-npm run gen:beta   # regenerates community betas after changing routes or the sim
+npm run gen:beta   # regenerates community betas after changing routes or the sim (`-- cave` for just some)
 npm run show:routes              # prints generated routes as ASCII wall maps
 npm run show:routes -- brutal 5  # five of one difficulty
 npm run playtest                 # the climbing bot plays every route, prints the pump
@@ -409,6 +409,7 @@ src/game/pump.ts    the pump: effort from the wall, the limbs on, and moving
 src/game/profile.ts the wall's shape: where it bends, how far it leans
 src/game/climbBot.ts a climber that plays the real game, for tuning
 src/render/fold.ts  rolls the flat wall back up into its bent shape
+src/game/line.ts    the line: how far each hold is from the finish, hold to hold
 src/game/aimInput.ts the finger, steadied: smoothing and the release lock
 src/content/   routes, setters, wall, generated community betas — plain data
 src/render/gym.ts   the building: walls, wings, mats, dust in the light
@@ -478,6 +479,14 @@ found, plus room for a human — and generates the alternative betas the send
 screen compares you against. It caught seven unclimbable routes and two real
 sim bugs during the build, which is most of why it exists.
 
+The hand-set routes, V0 to V10, each have a line of their own: traverses,
+diagonals, arcs, doubles back, a move down before the move up. Most of the
+board is steep and every grade from V1 has a roof or a steep wall on it.
+`routes.test.ts` holds the board to that, and the climbing bot has to get up
+each one in the real physics by going the way it was set, not straight past
+it. Both headless climbers can follow the line (`src/game/line.ts`: how far
+each hold is from the finish, hold to hold), so sideways counts as progress.
+
 ### The route setter
 
 `src/content/generator/` sets new problems on demand, at seven difficulties —
@@ -499,9 +508,10 @@ which parts a route has. A *roof* or *overhang* section bends the wall under it
 — 55–72° for a roof, 30–44° for a steep section, eased on long stretches — and
 it comes back to the route's own lean over the top, so the pump does the rest.
 
-**Difficulty combines archetypes.** `difficulty.ts` is one table. Easy is one
-or two rising sections on jugs, no cruxes, nothing sideways. Moderate links two
-different sections, one of them a zigzag, traverse or arête. Hard
+**Difficulty combines archetypes.** `difficulty.ts` is one table. Easy is two
+sections on jugs with no cruxes, at least one of them a traverse, a zigzag or
+a steep wall. Moderate links two or three, with a traverse or a roof and
+something steep or wandering. Hard
 links two or three, must include a traverse or roof, and always has one crux.
 Very Hard links three and must include a traverse *and* a roof or steep
 section. Brutal links four — traverse, zigzag, roof or steep, and something
@@ -548,7 +558,9 @@ tightened by dropping every move it can do without.
 **Determinism.** A generated route's id records the seed and notch that
 passed, plus its par, so the route can be rebuilt from the id alone without
 climbing it again — that is how records and the setter's "last route" survive
-a reload. Generation runs on worker threads (one for the route you asked for,
+a reload. Ids ending `-e2` are from the second edition of Easy and Moderate;
+older ids rebuild from the numbers they were set with (`FIRST_EDITION`).
+Generation runs on worker threads (one for the route you asked for,
 one quietly setting the next one at the same difficulty, so *Set another* is
 usually instant).
 
@@ -598,8 +610,8 @@ its mind, and how many distinct ways up are known. The crux matters most;
 endurance, complexity and steepness next; more solutions make it easier.
 
 The weights were fitted by least squares against the setters' grades of the
-hand-set routes (`npm run fit:grades`, needs numpy) and then frozen — rank
-correlation 0.94 on the hand-set routes. Route-setter routes take the assessed
+hand-set routes (`npm run fit:grades`, needs numpy) and then frozen; a test
+keeps the rank correlation with the current board above 0.88. Route-setter routes take the assessed
 grade (kept to their tier, give or take one). Curated routes keep their
 setter's grade and show the assessment beside it on the board
 (`npm run gen:grades`); where they disagree the card says so in amber. Notably

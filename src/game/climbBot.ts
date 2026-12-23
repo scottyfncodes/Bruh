@@ -8,6 +8,7 @@ import {
 import {
   type ArmId, type Pump, blownArms, catchCost, dynoCost, flingCost, freshPump, gain, restRate,
 } from './pump';
+import { lineOf } from './line';
 import { profileOf } from './profile';
 import { type Fatigue, conditionOf, freshFatigue, tickFatigue, FATIGUE } from './fatigue';
 import { freshJuice, isFull, onMiss, onStick, spendDyno, onDynoStuck, type Juice } from './juice';
@@ -66,6 +67,8 @@ export type ClimbReport = {
 
 type Ctx = {
   route: Route;
+  /** Set when the climber follows the line rather than just going up. */
+  line: Map<number, number> | null;
   holds: Hold[];
   sim: SlingState;
   pump: Pump;
@@ -221,10 +224,13 @@ function options(c: Ctx, style: Style, feet: FeetMode = 'on'): Option[] {
       .filter((h) => h.id !== l.holdId && (!taken.has(h.id) || (finish.has(h.id) && isHand(limb))))
       .filter((h) => !(isHand(limb) && h.type === 'foothold'))
       // Up, mostly: nobody climbs down to climb up.
-      .filter((h) => h.pos.y > l.pos.y - (isHand(limb) ? 0.05 : 0.15) || l.phase !== 'held')
+      // Unless the line does.
+      .filter((h) => (isHand(limb) && c.line
+        ? (c.line.get(h.id) ?? Infinity) < (c.line.get(l.holdId ?? NaN) ?? Infinity) + 0.05
+        : h.pos.y > l.pos.y - (isHand(limb) ? 0.05 : c.line ? 0.5 : 0.15)) || l.phase !== 'held')
       // Feet go somewhere between under the hips and a high step beside them.
       .filter((h) => isHand(limb) || (h.pos.y < s.hip.y + 0.45 && h.pos.y > s.hip.y - 1.05))
-      .sort((a, b) => b.pos.y - a.pos.y)
+      .sort((a, b) => (isHand(limb) && c.line ? (c.line.get(a.id) ?? 99) - (c.line.get(b.id) ?? 99) : b.pos.y - a.pos.y))
       .slice(0, isHand(limb) ? 7 : 6);
     for (const h of holds) {
       const aim = aimAt(s, c.holds, limb, h, style === 'efficient');
@@ -280,12 +286,22 @@ function judge(c: Ctx, o: Option, style: Style, visits: Map<string, number>): nu
   const onFinish = (['LH', 'RH'] as LimbId[]).filter((id) => s.limbs[id].phase === 'held' && finish.includes(s.limbs[id].holdId ?? -1)).length;
   if (isSlingSent(s, finish)) return 1e6 - ghost.pump.pump;
   const spent = ghost.pump.pump - c.pump.pump;
-  const progress = 2 * handTop(s) + s.hip.y + 1.2 * onFinish;
+  const progress = (c.line ? lineProgress(s, c.line) : 2 * handTop(s) + s.hip.y) + 1.2 * onFinish;
   const support = 0.35 * held;
   const care = style === 'efficient' ? 0.8 : 0.6;
   // Somewhere already been is somewhere that did not work out.
   const again = visits.get(keyOf(s)) ?? 0;
   return progress + support - care * spent - 1.2 * again;
+}
+
+/** Both hands along the line, and the hips up under them so the feet come too. */
+function lineProgress(s: SlingState, line: Map<number, number>): number {
+  const hands = (['LH', 'RH'] as LimbId[]).map((id) => s.limbs[id]).filter((l) => l.phase === 'held');
+  const left = hands.map((l) => line.get(l.holdId ?? NaN) ?? 9);
+  const mid = hands.reduce((m, l) => m + l.pos.x, 0) / hands.length;
+  const top = Math.max(...hands.map((l) => l.pos.y));
+  return -Math.min(...left) - left.reduce((a, b) => a + b, 0) / left.length
+    - 0.6 * Math.abs(s.hip.x - mid) - 0.8 * Math.max(0, top - s.hip.y - 0.6);
 }
 
 function keyOf(s: SlingState): string {
@@ -327,7 +343,7 @@ function bestDyno(c: Ctx): { dir: Vec2; power: number; high: number } | null {
 
 export function climb(
   route: Route, style: Style,
-  opts: { maxSeconds?: number; maxMoves?: number; fitness?: number; think?: number; shake?: boolean; feet?: FeetMode } = {},
+  opts: { maxSeconds?: number; maxMoves?: number; fitness?: number; think?: number; shake?: boolean; feet?: FeetMode; follow?: boolean } = {},
 ): ClimbReport {
   const maxSeconds = opts.maxSeconds ?? 300;
   const maxMoves = opts.maxMoves ?? 70;
@@ -336,7 +352,7 @@ export function climb(
   const start = opts.feet === 'off' ? { LH: route.start.LH, RH: route.start.RH } : route.start;
   const sim = initialSling(route.holds, start, profileOf(route));
   const c: Ctx = {
-    route, holds: route.holds, sim, pump: freshPump(opts.fitness ?? 1), fat: freshFatigue(opts.fitness ?? 1), juice: freshJuice(),
+    route, line: opts.follow ? lineOf(route) : null, holds: route.holds, sim, pump: freshPump(opts.fitness ?? 1), fat: freshFatigue(opts.fitness ?? 1), juice: freshJuice(),
     t: 0, trace: [], maxPump: 0, nextTrace: 0,
   };
   let moves = 0;

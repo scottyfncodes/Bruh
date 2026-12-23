@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ROUTES } from './routes';
+import { BOARD_SOURCES, ROUTES } from './routes';
+import { profileOf, steepestBetween } from '../game/profile';
 import { GRADES } from '../game/types';
 import { SETTERS } from './setters';
 import { initialState } from '../game/move';
@@ -51,5 +52,26 @@ describe('route data', () => {
 
   it('has routes at every grade from V0 to V17', () => {
     for (const g of GRADES) expect(ROUTES.some((r) => r.grade === g)).toBe(true);
+  });
+
+  // The board was once twenty ladders: two columns of holds, straight up.
+  describe('variety', () => {
+    const set = ROUTES.filter((r) => !BOARD_SOURCES.has(r.id));
+    const steepest = (r: typeof set[number]) => (steepestBetween(profileOf(r), 0.5, Math.max(...r.holds.map((h) => h.pos.y))) * 180) / Math.PI;
+
+    it('every hand-set route goes somewhere sideways', () => {
+      for (const r of set) {
+        const xs = r.holds.filter((h) => h.type !== 'foothold').map((h) => h.pos.x);
+        expect(Math.max(...xs) - Math.min(...xs), r.id).toBeGreaterThan(1.4);
+      }
+    });
+
+    it('is mostly steep, with a roof or a steep wall at every grade from V1 up', () => {
+      expect(set.filter((r) => steepest(r) >= 20).length).toBeGreaterThan(set.length * 0.7);
+      expect(set.filter((r) => steepest(r) >= 45).length).toBeGreaterThan(set.length * 0.5);
+      for (const g of new Set(set.map((r) => r.grade))) {
+        if (g !== 'V0') expect(set.some((r) => r.grade === g && steepest(r) >= 45), g).toBe(true);
+      }
+    });
   });
 });

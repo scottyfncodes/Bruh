@@ -7,6 +7,7 @@ import {
 } from './move';
 import { canUse, worldZones } from './holds';
 import { dist, norm, sub } from './vec';
+import { lineOf } from './line';
 import { rng } from './rng';
 
 /**
@@ -82,6 +83,13 @@ function goalPull(state: ClimbState, goal: Vec2): number {
   return hands.reduce((s, c) => s + dist(c.pos, goal), 0) / hands.length;
 }
 
+/** How much of the line the hands have left, on average. */
+function left(state: ClimbState, line: Map<number, number>): number {
+  const hands = state.contacts.filter((c) => isHand(c.limb));
+  if (!hands.length) return 99;
+  return hands.reduce((s, c) => s + (line.get(c.holdId) ?? 9), 0) / hands.length;
+}
+
 type Node = {
   state: ClimbState;
   moves: PlannedMove[];
@@ -96,7 +104,7 @@ type Node = {
  */
 export function solveRoute(
   route: Route,
-  opts: { beam?: number; depth?: number; style?: number } = {},
+  opts: { beam?: number; depth?: number; style?: number; follow?: boolean } = {},
 ): Solution {
   const beam = opts.beam ?? 14;
   const maxDepth = opts.depth ?? 40;
@@ -111,6 +119,8 @@ export function solveRoute(
     for (const h of route.holds) taste.set(h.id, (r() - 0.5) * 0.5);
   }
   const holds = route.holds;
+  // Following the line, a traverse or a drop is progress; otherwise only up is.
+  const line = opts.follow ? lineOf(route) : null;
   const finishHolds = holds.filter((h) => route.finish.includes(h.id));
   const goal: Vec2 = finishHolds.length
     ? {
@@ -160,8 +170,7 @@ export function solveRoute(
           if (seen.has(k)) continue;
           seen.add(k);
           child.score =
-            height(child.state) * 2
-            - goalPull(child.state, goal) * 1.1
+            (line ? -3 * left(child.state, line) : height(child.state) * 2 - goalPull(child.state, goal) * 1.1)
             + child.state.pose.stability * 0.5
             - child.moves.length * 0.03
             + (taste.get(hold.id) ?? 0);

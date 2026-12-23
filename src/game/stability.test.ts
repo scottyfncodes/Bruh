@@ -43,8 +43,14 @@ function unexplained(v: { x: number; y: number }, y: number, peak: number, k = 1
   const fall = Math.sqrt(2 * G_MAX * Math.max(0, peak - y)) + THROW_SPEED * k;
   return -v.y > fall; // down, faster than the drop allows
 }
-/** How far past the wall's edge the hips may hang off a hold on it, while anything is held. */
+/** How far past the wall's edge the hips may hang, while anything is held. */
 const EDGE_MARGIN = 0.3;
+/**
+ * And how far to the side of the outermost hold: an arm and a torso, swung.
+ * Routes use the whole wall, and a body swinging off a hold near the edge
+ * hangs past it, the way it does off an arete.
+ */
+const SWING_REACH = 1.4;
 /** Highest the hips can be over the top hold: stood up on it, and a bit. */
 const ABOVE_TOP = 1.5;
 
@@ -67,6 +73,8 @@ function fuzz(routeId: string, seed = 7): Stats {
   if (!route) throw new Error(`no route ${routeId}`);
   const rnd = lcg(seed);
   const top = Math.max(...route.holds.map((h) => h.pos.y));
+  const outer = Math.max(...route.holds.map((h) => Math.abs(h.pos.x)));
+  const edgeAt = Math.max(Math.max(WALL.maxX, -WALL.minX) + EDGE_MARGIN, outer + SWING_REACH);
   const stats: Stats = { throws: 0, spikes: 0, tooHigh: 0, offEdge: 0, maxUnheld: 0, fallsResolved: 0 };
   for (let ep = 0; ep < EPISODES; ep++) {
     const s = initialSling(route.holds, route.start, profileOf(route));
@@ -88,7 +96,7 @@ function fuzz(routeId: string, seed = 7): Stats {
         // On the wall, the hips stay over it. With nothing held the body is
         // falling, and a fall can drift a little past the edge on its way down
         // — that is a fall, judged by the speed and height checks above.
-        if (heldCount(s) > 0 && Math.abs(s.hip.x) > Math.max(WALL.maxX, -WALL.minX) + EDGE_MARGIN) edge = true;
+        if (heldCount(s) > 0 && Math.abs(s.hip.x) > edgeAt) edge = true;
         if (heldCount(s) === 0 && !s.dyno) unheld += SLING.dt; else unheld = 0;
         stats.maxUnheld = Math.max(stats.maxUnheld, unheld);
       }
